@@ -1,0 +1,1973 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>레전드 야구게임</title>
+<meta name="claude:search" content="스마트폰용 야구 선수 키우기 게임. 초등학교 팀을 골라 선수를 만들거나 KBO 선수를 골라 한 달씩 훈련하고, 수비수와 주자가 움직이는 미니 야구장에서 선택형 경기를 한다. 학교 선택, 구종 해금, 연봉 협상, 트레이드와 FA, 부상, 상, 연도별 기록, 레전드 은퇴식이 있다. 글자 크기와 밝기를 바꿀 수 있다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 신나는 어린이 야구 게임, 전광판처럼 또렷하게
+   IDEA: 타석에 선 선수 사진 위에 야구 카드와 전광판이 올라온다
+   PICTURE: 배경 사진 + 선수 카드 + 선수들이 뛰어다니는 미니 야구장
+   COLOUR and TYPE: 헬멧 남색, 유니폼 파랑, 로고 주황, 보호대 노랑 / Black Han Sans + Noto Sans KR
+   LAYOUT: 갤럭시 노트20(412×915) 한 화면에 꼭 필요한 것만, 나머지는 탭으로 */
+:root{color-scheme:light dark;--z:1;
+--bg:light-dark(#eef2f8,#0a1222);--card:light-dark(rgba(255,255,255,.94),rgba(16,26,48,.9));
+--ink:light-dark(#111c33,#eef3fb);--mute:light-dark(#566582,#9fb0cc);--line:light-dark(#dbe2ee,#26385c);
+--soft:light-dark(#f0f3f9,#1b2a4a);
+--blue:#2560c9;--orange:#f26b1d;--yellow:#f2cf3b;--red:#e03131;--green:#2f9e44;
+--veil1:light-dark(rgba(238,242,248,.25),rgba(8,14,30,.35));--veil2:light-dark(rgba(238,242,248,.88),rgba(8,14,30,.86))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.45 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:url(images/bg.jpg) 50% 20%/cover no-repeat}
+body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--veil2);transition:background .3s}
+body.start::after{background:linear-gradient(180deg,var(--veil1) 0%,transparent 30%,transparent 45%,var(--veil2) 78%)}
+.wrap{max-width:440px;margin:0 auto;padding:8px 12px 20px;min-height:100dvh;zoom:var(--z)}
+h1,h2,.big{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+h2{font-size:21px;margin-bottom:8px}
+.panel{background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:8px;box-shadow:0 6px 18px rgba(0,0,0,.22);backdrop-filter:blur(6px)}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:46px;padding:6px 10px;font-weight:700;color:var(--ink);background:var(--line)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+.main{width:100%;background:var(--orange);color:#fff;font-size:18px;margin-top:8px;box-shadow:0 4px 0 #a8420c}
+.main:active{transform:translateY(2px);box-shadow:0 2px 0 #a8420c}
+.ghost{width:100%;background:var(--card);margin-top:8px;border:2px solid var(--line)}
+.bar-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.back,.setb{background:var(--card);min-height:44px;padding:6px 12px}.setb{margin-left:auto}
+#s-start{min-height:calc(100dvh - 60px);display:flex;flex-direction:column}
+.title{margin-top:auto;padding-top:32dvh}
+/* 제목 로고: 한 줄, 금빛 + 흰 글자, 남색 테두리 */
+.logo{font-size:clamp(30px,10.4vw,46px);white-space:nowrap;letter-spacing:-.5px;display:flex;align-items:center;gap:.18em;
+  filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+.logo .ball{font-size:.82em;display:inline-block;animation:spin 6s linear infinite}
+/* 테두리는 뒤에 깔린 복사본(::before)이 그리고, 앞 글자는 색만 칠해요 */
+.logo .gold,.logo .wht{position:relative;display:inline-block}
+.logo .gold::before,.logo .wht::before{content:attr(data-t);position:absolute;inset:0;z-index:-1;color:#0b2a5b;
+  -webkit-text-stroke:.16em #0b2a5b;text-shadow:.05em .08em 0 #0b2a5b}
+.logo .gold>i,.logo .wht>i{font-style:normal}
+.logo .gold>i{background:linear-gradient(180deg,#fffbd0 0%,#f7d84a 40%,#f59a1b 75%,#f26b1d 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo .wht>i{color:#fff}
+.kick{display:inline-block;margin:0 0 6px;padding:2px 12px;border-radius:999px;background:var(--orange);color:#fff;
+  font:900 13px/1.6 "Noto Sans KR",sans-serif;letter-spacing:2px;box-shadow:0 3px 0 #a8420c}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.logo .ball{animation:none}}
+.by{color:var(--mute);font-weight:700;margin:6px 0 4px}
+.credit{text-align:right;margin:10px 2px 0;
+  font:400 12px/1 "Noto Sans KR",sans-serif;letter-spacing:.06em;color:rgba(255,255,255,.75);text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.credit b{font-weight:900;color:#ffd166}
+label{display:block;font-weight:700;margin:10px 0 6px}
+input[type=text]{width:100%;font:inherit;font-size:17px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pick{min-height:52px;border:3px solid transparent;background:var(--soft)}
+.grid4 .pick,.grid3 .pick{min-height:46px;padding:4px;font-size:15px}
+.pick small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.pick[aria-pressed=true]{border-color:var(--orange);background:light-dark(#fde9dc,#3d2616)}
+.stat{display:grid;grid-template-columns:4.6em minmax(0,1fr) 3.2em;align-items:center;gap:8px;margin:6px 0}
+.stat b{font-size:15px}.stat .n{text-align:right;font-weight:900;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:11px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),#5a95ff);border-radius:6px;transition:width .4s}
+.bar.hp i{background:var(--green)}.bar.hp.low i{background:var(--red)}.bar.fan i{background:var(--yellow)}.bar.gold i{background:linear-gradient(90deg,#d4a106,var(--yellow))}
+.pm{display:flex;gap:6px}.pm button{min-height:44px;width:44px;padding:0;font-size:20px}
+.pts{text-align:center;font-weight:700;margin:6px 0;color:var(--mute)}
+.pcard{border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;width:100%;text-align:left;background:transparent}
+.pcard .t{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.pcard .nm{font-family:"Black Han Sans",sans-serif;font-size:21px}
+.pcard small{color:var(--mute);font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.chip{background:var(--line);border-radius:8px;padding:1px 7px;font-size:13px;font-weight:700}
+/* 한 달 화면: 한 화면에 들어오게 */
+.top{display:flex;gap:10px;align-items:center}
+.num{flex:none;width:50px;height:50px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-family:"Black Han Sans",sans-serif;font-size:23px;border:3px solid var(--yellow)}
+.nmrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.lv{background:var(--yellow);color:#111;border-radius:6px;padding:0 6px;font-size:12px;font-weight:900}
+.when{color:var(--mute);font-weight:700;font-size:13px;line-height:1.35}
+.badge{display:inline-block;border-radius:7px;padding:0 7px;color:#fff;font-weight:700;background:var(--tc,var(--blue))}
+.mini{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:6px}
+.mini .stat{grid-template-columns:3.1em minmax(0,1fr) auto;margin:0;gap:6px}.mini .stat b{font-size:13px}.mini .stat .n{font-size:14px}
+.sched{display:flex;justify-content:space-between;gap:8px;align-items:center;font-weight:700;padding:9px 14px}
+.sched em{font-style:normal;color:var(--orange)}.sched em.hurt{color:var(--red)}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.act{display:flex;flex-direction:column;align-items:center;gap:0;min-height:62px;background:var(--card);box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.act span{font-size:12px;color:var(--mute);font-weight:400}
+.act .ic{font-size:20px;line-height:1.1}
+#a-game:not(:disabled){background:var(--orange);color:#fff}#a-game:not(:disabled) span{color:#ffe3d2}
+.log{background:var(--card);border-left:5px solid var(--orange);border-radius:12px;padding:8px 12px;min-height:40px;font-weight:700;font-size:15px;margin:0 0 8px}
+.train{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+.tabs button{flex:1;min-height:40px;padding:4px;font-size:14px;background:var(--card)}
+.tabs button[aria-selected=true]{background:var(--blue);color:#fff}
+.recs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}
+.recs div{background:var(--soft);border-radius:10px;padding:5px 2px}
+.recs b{display:block;font-size:18px;font-variant-numeric:tabular-nums}.recs small{color:var(--mute);font-size:12px}
+.links{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.links button{background:var(--card);border:2px solid var(--line)}
+.prow{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.prow small{color:var(--mute)}
+/* 경기 */
+.board{background:#0d1a10;color:#f7f3d6;border-radius:16px;padding:8px 10px;border:4px solid #2b3d2e;margin-bottom:8px;font-variant-numeric:tabular-nums}
+.board .row{display:flex;justify-content:space-between;align-items:center;font-weight:900;gap:6px}
+.board .sc{font-family:"Black Han Sans",sans-serif;font-size:30px;color:var(--yellow)}
+.board small{color:#b8c4a8;font-weight:700}
+#field{display:block;width:100%;height:auto;margin:4px 0;border-radius:10px}
+#fx{font-family:"Black Han Sans",sans-serif;font-size:28px;fill:#fff;stroke:#0d1a10;stroke-width:5px;paint-order:stroke;text-anchor:middle;transform-box:fill-box;transform-origin:center;opacity:0}
+#ball{filter:drop-shadow(0 2px 1px rgba(0,0,0,.5))}
+.sit{font-family:"Black Han Sans",sans-serif;font-size:21px;line-height:1.2;margin-bottom:2px}
+.choices{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px}
+.choice{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;min-height:56px;padding:5px 10px;background:var(--soft);line-height:1.25}
+.choice small{color:var(--mute);font-weight:400;font-size:12px}
+.risk{margin:6px 0 0;font-size:13px;line-height:1.35;font-weight:700}
+.risk .pct{font-size:13px;font-family:"Noto Sans KR",sans-serif;font-weight:900;margin-right:4px}
+.autoall{grid-column:1/-1;width:100%;min-height:52px;border:0;border-radius:14px;cursor:pointer;background:#3b5a8c;color:#fff;font:900 16px "Noto Sans KR",sans-serif;padding:8px}
+.autoall small{display:block;font-weight:400;font-size:12px;opacity:.85}
+.autobox{margin-top:10px;padding:10px;border-radius:14px;background:light-dark(#eef2f8,#1b2740)}
+.autohead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.autohead small,.tacrow small{color:var(--mute);font-size:12px}
+.tacrow{margin-bottom:6px}
+.tacs{display:flex;gap:5px;margin:2px 0}
+.tacs .tac{flex:1;border:0;min-height:38px;padding:2px 4px;cursor:pointer;font:700 13px "Noto Sans KR",sans-serif;color:var(--ink)}
+.tacs .tac[aria-pressed=true]{background:var(--orange);color:#fff}
+#g-auto{margin-top:4px}
+#g-auto.stop{background:#5b6b86}
+.choice.picked{outline:3px solid var(--orange);opacity:1!important}
+.regions{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.regions .rg{border:0;min-height:34px;padding:2px 10px;cursor:pointer;font:700 14px "Noto Sans KR",sans-serif;color:var(--ink)}
+.regions .rg[aria-pressed=true]{background:var(--orange);color:#fff}
+.slist{max-height:300px;overflow-y:auto;border-radius:12px}
+.offer.sch{display:block;text-align:left;min-height:0;padding:8px 10px;margin-bottom:6px;border:3px solid transparent;font-weight:400}
+.offer.sch b{font-family:"Noto Sans KR",sans-serif;font-size:16px;font-weight:900}
+.offer.sch small{color:var(--mute);font-size:12px;line-height:1.4}
+.offer.sch small.tr{color:var(--orange);font-weight:700}
+.offer.sch[aria-pressed=true]{border-color:var(--orange);background:light-dark(#fde9dc,#3d2616)}
+.choice small.st{font-size:11px;opacity:.8}
+.ctop{display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%}
+.pct{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:17px;border-radius:8px;padding:0 6px;color:#fff;white-space:nowrap}
+.pct.hi{background:var(--green)}.pct.mid{background:#d08a00}.pct.lo{background:var(--red)}
+.last{margin:8px 0 0;font-weight:700;min-height:1.4em}
+details.panel summary{cursor:pointer;font-weight:700;min-height:28px}
+.plays{list-style:none;margin:0;padding:0}
+.plays li{padding:5px 0;border-bottom:1px solid var(--line);font-weight:700}
+.good{color:light-dark(#1f7a33,#69db7c)}.bad{color:light-dark(#c92a2a,#ff8787)}
+/* 기록표 */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{padding:6px 4px;text-align:right;border-bottom:1px solid var(--line)}
+th:nth-child(-n+3),td:nth-child(-n+3){text-align:left}
+th{color:var(--mute);font-weight:700}
+tr.aw td{text-align:left;color:var(--orange);font-weight:700;white-space:normal;border-bottom:2px solid var(--line)}
+tr.tot td{font-weight:900;background:var(--soft)}
+/* 팀 소개, FA, 연봉, 은퇴식 */
+.tcard{text-align:center;border-top:10px solid var(--tc)}
+.tlogo{width:104px;height:104px;margin:10px auto;border-radius:50%;background:var(--tc);color:#fff;display:grid;place-items:center;font-family:"Black Han Sans",sans-serif;font-size:32px;border:5px solid rgba(255,255,255,.25)}
+.tcard p{margin:4px 0}
+.offer{width:100%;text-align:left;margin-bottom:8px;background:var(--soft);display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:58px}
+.offer b{font-family:"Black Han Sans",sans-serif;font-size:19px;font-weight:400}
+.offer small{color:var(--mute);font-weight:400}
+.retno{width:116px;height:116px;margin:6px auto 10px;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:#fff;border:6px solid var(--yellow);font-family:"Black Han Sans",sans-serif;font-size:54px}
+.center{text-align:center}
+.nick{font-family:"Black Han Sans",sans-serif;font-size:28px;color:var(--orange);text-align:center;margin:8px 0}
+.hall li{display:flex;justify-content:space-between;gap:8px}
+.stack{display:grid;gap:8px}
+.hide{display:none!important}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.3)}100%{transform:scale(1)}}
+.pop{animation:pop .45s}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}.bar i,body::after{transition:none}}
+</style>
+</head>
+<body class="start">
+<div class="wrap">
+<div class="bar-top"><button class="back hide" id="b-back">← 처음으로</button><button class="setb" id="b-set">⚙️ 설정</button></div>
+
+<div class="panel hide" id="setbox">
+  <h2>⚙️ 화면 설정</h2>
+  <label>글자·화면 크기</label>
+  <div class="grid4"><button class="pick" data-z="0.88">작게</button><button class="pick" data-z="1">보통</button><button class="pick" data-z="1.12">크게</button><button class="pick" data-z="1.25">아주 크게</button></div>
+  <label>밝기</label>
+  <div class="two"><button class="pick" data-th="dark">🌙 어둡게</button><button class="pick" data-th="light">☀️ 밝게</button></div>
+  <label>경기 애니메이션 속도</label>
+  <div class="two"><button class="pick" data-sp="1">보통</button><button class="pick" data-sp="0.55">빠르게</button></div>
+  <p class="note">스크롤이 불편하면 "작게"를 골라 보세요. 한 화면에 더 많이 보여요.</p>
+  <button class="main" id="set-close">닫기</button>
+</div>
+
+<section id="s-start">
+  <div class="title">
+    <p class="kick">★ LEGEND BASEBALL ★</p>
+    <h1 class="logo"><span class="ball" aria-hidden="true">⚾</span><span class="gold" data-t="레전드"><i>레전드</i></span><span class="wht" data-t="야구게임"><i>야구게임</i></span></h1>
+    <p class="by">초등학교 야구부부터 레전드까지</p>
+  </div>
+  <button class="main" id="b-cont">▶ 이어하기</button>
+  <button class="main" id="b-new">⭐ 새 선수 만들기</button>
+  <button class="ghost" id="b-kbo">KBO 선수로 시작하기</button>
+  <p class="credit">made by <b>JIWOONG</b> · v1.0</p>
+  <div class="panel hide" id="hall" style="margin-top:12px"><h2>🏛️ 명예의 전당</h2><ul class="plays hall" id="hall-list"></ul></div>
+</section>
+
+<section id="s-new" class="hide">
+  <div class="panel">
+    <h2>새 선수 만들기</h2>
+    <label for="nm">선수 이름</label>
+    <input type="text" id="nm" maxlength="8" placeholder="예: 김레전드" autocomplete="off">
+    <label for="no">등번호 (1~99)</label>
+    <input type="text" id="no" inputmode="numeric" maxlength="2" value="7">
+    <label>야수 / 투수</label>
+    <div class="two">
+      <button class="pick" data-pos="야수" aria-pressed="true">🧢 야수</button>
+      <button class="pick" data-pos="투수" aria-pressed="false">🔥 투수</button>
+    </div>
+    <label>포지션</label>
+    <div id="roles"></div>
+    <label>📍 지역 (고향) <small class="when" id="home-team"></small></label>
+    <div class="regions" id="home"></div>
+    <label>초등학교 야구부 고르기 <small class="when" id="elem-sel"></small></label>
+    <div id="elem"></div>
+    <label>능력치 조정하기 (±5)</label>
+    <p class="pts" id="pts"></p>
+    <div id="alloc"></div>
+    <p class="note">모든 능력치는 15에서 시작해요. 하나를 내리면 포인트가 생기고, 그 포인트로 다른 능력치를 올려요. 각각 10~20까지 바꿀 수 있어요.</p>
+  </div>
+  <button class="main" id="b-make">이 선수로 시작!</button>
+</section>
+
+<section id="s-kbo" class="hide">
+  <div class="panel">
+    <h2>KBO 선수 고르기</h2>
+    <div class="two" style="margin-bottom:10px">
+      <button class="pick" data-kt="야수" aria-pressed="true">🧢 야수</button>
+      <button class="pick" data-kt="투수" aria-pressed="false">🔥 투수</button>
+    </div>
+    <div id="klist"></div>
+    <p class="note">능력치는 게임을 위해 지어낸 숫자예요. 실제 기록이 아니에요. 팀·등번호·포지션·나이는 실제와 다를 수 있어요. 통산 기록은 0부터 시작해요.</p>
+  </div>
+</section>
+
+<section id="s-school" class="hide">
+  <div class="panel">
+    <h2 id="sc-title"></h2>
+    <p class="note" style="margin:0 0 8px" id="sc-note"></p>
+    <div id="sc-list"></div>
+    <button class="main" id="sc-go">이 학교로 입학하기 🎒</button>
+    <p class="note">2026년 전국 야구부 자료로 만든 목록이에요. 학교 특징(전국 강호, 프로 사관학교 등)은 우승 횟수와 KBO 출신 선수 수로 정한 게임용 규칙이에요.</p>
+  </div>
+</section>
+
+<section id="s-team" class="hide">
+  <div class="panel tcard" id="tm-card">
+    <p class="big" style="font-size:22px" id="tm-title"></p>
+    <div class="tlogo" id="tm-logo"></div>
+    <h2 style="font-size:28px;margin:0" id="tm-name"></h2>
+    <p id="tm-where" style="font-weight:700"></p>
+    <p id="tm-desc"></p>
+    <p id="tm-pow" style="color:var(--orange);font-weight:900"></p>
+    <p id="tm-extra" style="font-weight:700"></p>
+  </div>
+  <button class="main" id="tm-go">좋아, 가자! ⚾</button>
+</section>
+
+<section id="s-day" class="hide">
+  <div class="panel">
+    <div class="top">
+      <div class="num" id="d-no"></div>
+      <div style="flex:1">
+        <div class="nmrow"><span class="big" style="font-size:21px" id="d-nm"></span><span class="lv" id="d-lv"></span></div>
+        <div class="when" id="d-when"></div>
+        <div class="when" id="d-team"></div>
+      </div>
+    </div>
+    <div class="mini">
+      <div class="stat"><b>체력</b><div class="bar hp" id="hpbar"><i></i></div><span class="n" id="hp"></span></div>
+      <div class="stat"><b>인지도</b><div class="bar fan"><i id="fanbar"></i></div><span class="n" id="fan"></span></div>
+    </div>
+    <p class="risk" id="risk"></p>
+  </div>
+  <div class="panel sched" id="sched"></div>
+  <p class="log" id="log" aria-live="polite"></p>
+  <div class="acts" id="acts">
+    <button class="act" id="a-game"><span class="ic">⚾</span>경기하기<span>체력 -10</span></button>
+    <button class="act" id="a-train"><span class="ic">🏋️</span>훈련하기<span>한 달 · 체력 -20</span></button>
+    <button class="act" id="a-rest"></button>
+    <button class="act" id="a-fan"><span class="ic">🤝</span>팬 서비스<span>한 달 · 인지도 UP · 체력 -10</span></button>
+    <button class="autoall" id="a-auto"></button>
+  </div>
+  <div class="panel hide" id="trainbox">
+    <h2>무엇을 훈련할까?</h2>
+    <div class="train" id="tlist"></div>
+    <button style="width:100%;margin-top:8px" id="t-cancel">취소</button>
+  </div>
+  <div class="tabs" role="tablist" id="tabs">
+    <button data-tab="stat">능력치</button><button data-tab="season">이번 시즌</button><button data-tab="pitch">구종</button><button data-tab="legend">레전드</button>
+  </div>
+  <div class="panel" id="tabbody"></div>
+  <div class="links">
+    <button id="b-hist">📊 연도별 기록</button>
+    <button id="b-retire">🎤 은퇴하기</button>
+  </div>
+  <div class="panel hide" id="retirebox" style="margin-top:8px">
+    <h2>정말 은퇴할까요?</h2>
+    <p id="retire-msg" style="margin:0 0 8px"></p>
+    <div class="two"><button id="r-no">아직 더 뛸래요</button><button id="r-yes" style="background:var(--orange);color:#fff">은퇴할래요</button></div>
+  </div>
+</section>
+
+<section id="s-game" class="hide">
+  <div class="board">
+    <div class="row"><span id="g-title"></span><small id="g-step"></small></div>
+    <svg id="field" viewBox="0 0 300 182" aria-hidden="true">
+      <rect width="300" height="182" fill="#1f5a2b"/>
+      <path d="M150 182 L-20 44 Q150 -62 320 44 Z" fill="#2f7a3a"/>
+      <path d="M-20 44 Q150 -62 320 44" fill="none" stroke="#e8e2c8" stroke-width="2" opacity=".45"/>
+      <path d="M150 178 L220 112 L150 46 L80 112 Z" fill="#b8642f"/>
+      <path d="M150 158 L201 112 L150 68 L99 112 Z" fill="#3a8a45"/>
+      <g fill="#fff"><path d="M146 157 h8 v4 l-4 3 l-4 -3 z"/><rect x="201" y="108" width="7" height="7"/><rect x="146.5" y="60" width="7" height="7"/><rect x="92" y="108" width="7" height="7"/></g>
+      <circle cx="150" cy="112" r="7" fill="#c97a45"/>
+      <g id="actors"></g>
+      <circle id="ball" cx="0" cy="0" r="3.6" fill="#fff" style="transform:translate(150px,106px)"/>
+      <text id="fx" x="150" y="92"></text>
+    </svg>
+    <div class="row"><span id="g-mine">우리 팀</span><span class="sc" id="g-us">0</span><span class="sc" id="g-them">0</span><span id="g-opp"></span></div>
+  </div>
+  <div class="panel" id="g-play">
+    <div class="sit" id="g-sit"></div>
+    <p class="note" id="g-hint" style="margin:0 0 8px"></p>
+    <div class="choices" id="g-choices"></div>
+    <p class="last" id="g-last" aria-live="polite"></p>
+    <div class="autobox" id="g-autobox">
+      <div class="autohead"><b>🤖 자동 경기</b><small id="g-autostate">작전을 고르고 시작하면 알아서 해요</small></div>
+      <div id="g-tac"></div>
+      <button class="main" id="g-auto">▶ 이 작전으로 자동 경기</button>
+    </div>
+  </div>
+  <div class="panel hide" id="g-end">
+    <div class="sit" id="g-result"></div>
+    <p id="g-gain" style="margin:4px 0 0;font-weight:700"></p>
+    <button class="main" id="g-done">돌아가기</button>
+  </div>
+  <details class="panel"><summary>경기 기록 보기</summary><ul class="plays" id="g-log"></ul></details>
+</section>
+
+<section id="s-season" class="hide">
+  <div class="panel">
+    <h2 id="ss-title"></h2>
+    <div class="recs" id="ss-rec" style="margin-bottom:10px"></div>
+    <ul class="plays" id="ss-news"></ul>
+  </div>
+  <button class="main" id="ss-next">다음으로</button>
+</section>
+
+<section id="s-sal" class="hide">
+  <div class="panel">
+    <h2>💰 연봉 협상</h2>
+    <p id="sal-grade" style="margin:0 0 8px;font-weight:700"></p>
+    <div class="two center">
+      <div><small class="when">지금 연봉</small><div class="big" style="font-size:24px" id="sal-now"></div></div>
+      <div><small class="when">구단 제시</small><div class="big" style="font-size:30px;color:var(--orange)" id="sal-offer"></div></div>
+    </div>
+    <p class="center when" id="sal-chg" style="margin:4px 0 8px"></p>
+    <p class="log" id="sal-msg"></p>
+    <div class="stack">
+      <button class="main" id="sal-ok" style="margin:0">👍 도장 쾅! 계약하기</button>
+      <button id="sal-up1">🙏 조금만 더 주세요 (+10%)</button>
+      <button id="sal-up2">💪 많이 올려 주세요 (+30%)</button>
+    </div>
+    <p class="note">조금만 더 달라고 하면 잘 들어줘요. 많이 달라고 하면 성적이 아주 좋을 때만 들어주고, 실패하면 깎일 수도 있어요!</p>
+  </div>
+</section>
+
+<section id="s-fa" class="hide">
+  <div class="panel">
+    <h2>✍️ FA 자격 획득!</h2>
+    <p style="margin:0 0 10px">원하는 팀을 골라 계약할 수 있어요. 인지도와 능력치가 높을수록 금액이 커져요.</p>
+    <div id="fa-list"></div>
+    <p class="note">FA 계약 기간에는 연봉 협상이 없어요. 다음 FA는 4년 뒤예요.</p>
+  </div>
+</section>
+
+<section id="s-old" class="hide">
+  <div class="panel">
+    <h2 id="old-title"></h2>
+    <p id="old-msg" style="margin:0 0 10px"></p>
+    <div class="two"><button id="old-more">1년 더 뛰기</button><button id="old-ret" style="background:var(--orange);color:#fff">은퇴하기</button></div>
+  </div>
+</section>
+
+<section id="s-hist" class="hide">
+  <div class="panel">
+    <h2 id="h-title">📊 연도별 기록</h2>
+    <div class="scroll"><table id="h-table"></table></div>
+    <p class="note">통산은 프로 1군 기록만 더해요.</p>
+  </div>
+  <button class="main" id="h-back">돌아가기</button>
+</section>
+
+<section id="s-retire" class="hide">
+  <div class="panel center">
+    <h2 id="rt-title" style="font-size:30px"></h2>
+    <p id="rt-sub" style="margin:0 0 6px;color:var(--mute);font-weight:700"></p>
+    <div id="rt-num"></div>
+    <div class="nick" id="rt-nick"></div>
+  </div>
+  <div class="panel hide" id="rt-nickbox">
+    <h2>별명을 지어 주세요</h2>
+    <div class="chips" id="rt-sugg" style="margin-bottom:10px"></div>
+    <input type="text" id="rt-input" maxlength="12" placeholder="직접 써도 돼요">
+    <button class="main" id="rt-save">이 별명으로 정하기</button>
+  </div>
+  <div class="panel"><h2>통산 기록 (1군)</h2><div class="recs" id="rt-rec"></div></div>
+  <div class="panel"><h2>받은 상</h2><div class="chips" id="rt-aw"></div></div>
+  <div class="panel"><h2>레전드 조건</h2><div id="rt-cond"></div></div>
+  <button class="main" id="rt-home">처음 화면으로</button>
+</section>
+</div>
+
+<script>
+{
+const STATS={"야수":["송구","파워","컨택","주루","수비"],"투수":["제구","구속","구위","위기관리"]};
+const ROLES={"야수":["포수","1루수","2루수","3루수","유격수","좌익수","중견수","우익수"],"투수":["선발","중간계투","마무리"]};
+const TRAIN={"송구":"🎯 송구 연습","파워":"💪 웨이트","컨택":"🏏 배팅 연습","주루":"🏃 달리기","수비":"🧤 펑고 받기",
+"제구":"🎯 불펜 투구","구속":"💪 어깨 근력","구위":"🔥 공 회전 연습","위기관리":"🧘 마음 훈련"};
+// KBO 10개 구단 소개
+const TI={
+ "KIA":{f:"KIA 타이거즈",city:"광주",park:"광주-기아 챔피언스 필드",c:"#d6001c",d:"한국시리즈 우승을 가장 많이 한 전통의 호랑이 군단"},
+ "삼성":{f:"삼성 라이온즈",city:"대구",park:"대구삼성라이온즈파크",c:"#074ca1",d:"4년 연속 통합 우승 왕조를 세웠던 사자 군단"},
+ "LG":{f:"LG 트윈스",city:"서울",park:"잠실야구장",c:"#c30452",d:"열정적인 팬이 가득한 서울의 쌍둥이 군단"},
+ "두산":{f:"두산 베어스",city:"서울",park:"잠실야구장",c:"#1d2470",d:"끈질긴 '허슬두' 야구의 곰 군단"},
+ "KT":{f:"KT 위즈",city:"수원",park:"수원KT위즈파크",c:"#333333",d:"막내 구단에서 우승까지 해낸 마법사 군단"},
+ "SSG":{f:"SSG 랜더스",city:"인천",park:"인천SSG랜더스필드",c:"#ce0e2d",d:"홈런이 많이 나오는 구장의 상륙 군단"},
+ "롯데":{f:"롯데 자이언츠",city:"부산",park:"사직야구장",c:"#0b2a5b",d:"응원 열기 최고! 부산 갈매기의 거인 군단"},
+ "한화":{f:"한화 이글스",city:"대전",park:"대전 한화생명 볼파크",c:"#f05a00",d:"끝까지 응원하는 팬들의 독수리 군단"},
+ "NC":{f:"NC 다이노스",city:"창원",park:"창원NC파크",c:"#315288",d:"창원을 지키는 공룡 군단"},
+ "키움":{f:"키움 히어로즈",city:"서울",park:"고척스카이돔",c:"#7a0e2c",d:"하나뿐인 돔구장, 젊은 스타를 잘 키우는 영웅 군단"}};
+const TEAMS=Object.keys(TI);
+const MONTHS=["3월","4월","5월","6월","7월","8월","9월","10월","11월","12월","1월","2월"];
+const STG={
+ "초":{name:"초등학교",opp:15,games:{2:1,7:1}},
+ "중":{name:"중학교",opp:30,games:{1:1,3:1,5:1,7:1}},
+ "고":{name:"고등학교",opp:45,games:{1:1,2:1,4:1,5:1,6:1}},
+ "2군":{name:"프로 2군",opp:55,games:{1:1,2:1,3:1,4:1,5:1,6:1,7:1}},
+ "1군":{name:"프로 1군",opp:65,games:{1:1,2:1,3:1,4:1,5:1,6:1,7:1}}};
+const DIRECT=Object.values(STG["1군"].games).reduce((a,b)=>a+b,0); // 프로에서 직접 하는 경기 수 (7)
+const LEG={mvp:3,cup:4,hr:400,w:200,sv:400,fan:80,age:42};
+// 2026 전국 초중고 야구부 (자료: 초중고야구부학교/전국_초중고_야구부_2026.csv)
+// [단계, 지역, 팀명, 형태(0 학교 1 클럽 2 학교 연계), 등록선수, KBO 출신 수, 4대대회 우승 합계, [대통령배,청룡기,황금사자기,봉황대기], 주요 현역 선수, 대표 출신 스타]
+const SCH_RAW=[
+["초","서울","서울 가동초",0,41,17,0,[0,0,0,0],"임찬규, 문승원, 배재환",""],
+["초","서울","서울 갈산초",0,37,10,0,[0,0,0,0],"고우석, 김규성, 장규빈",""],
+["초","서울","서울 강남초",0,27,9,0,[0,0,0,0],"안우진, 하주석, 오정환",""],
+["초","서울","서울 고명초",0,42,9,0,[0,0,0,0],"김민성, 김강현, 이도윤",""],
+["초","서울","서울 길동초",0,9,6,0,[0,0,0,0],"조대현, 전다민, 한지헌",""],
+["초","서울","서울 남정초",0,17,6,0,[0,0,0,0],"양우현, 박주혁, 나승엽",""],
+["초","서울","서울 도곡초",0,39,11,0,[0,0,0,0],"김재윤, 임근우, 김범준",""],
+["초","서울","서울 방배초",0,25,4,0,[0,0,0,0],"최준우, 오태양, 이호진",""],
+["초","서울","서울 백운초",0,33,6,0,[0,0,0,0],"양석환, 박상원, 함창건",""],
+["초","서울","서울 봉천초",0,18,0,0,[0,0,0,0],"",""],
+["초","서울","서울 사당초",0,31,7,0,[0,0,0,0],"황재균, 이종혁, 장유호",""],
+["초","서울","서울 상일초",0,32,0,0,[0,0,0,0],"",""],
+["초","서울","서울 수유초",0,18,9,0,[0,0,0,0],"박세혁, 최원준, 김태진",""],
+["초","서울","서울 역삼초",0,39,10,0,[0,0,0,0],"박건우, 고종욱, 엄상백",""],
+["초","서울","서울 영일초",0,31,0,0,[0,0,0,0],"",""],
+["초","서울","서울 이수초",0,28,9,0,[0,0,0,0],"이재현, 소이현, 최이준",""],
+["초","서울","서울 인헌초",0,20,5,0,[0,0,0,0],"최원태, 김진성, 최동환",""],
+["초","서울","서울 중대초",0,37,12,0,[0,0,0,0],"문상철, 구본혁, 송대현",""],
+["초","서울","서울 청구초",0,18,7,0,[0,0,0,0],"박정수, 김태연, 권광민",""],
+["초","서울","서울 학동초",0,25,9,0,[0,0,0,0],"곽빈, 안우진, 최하늘",""],
+["초","서울","서울 화곡초",0,34,10,0,[0,0,0,0],"노경은, 이형종, 오선진",""],
+["초","서울","서울 효제초",0,33,8,0,[0,0,0,0],"김현수, 김서현, 석상호",""],
+["초","인천","인천 남동구BC(U-12)",1,28,0,0,[0,0,0,0],"",""],
+["초","인천","인천 동막초",0,20,10,0,[0,0,0,0],"김택연, 박주찬, 이유찬",""],
+["초","인천","인천 상인천초",0,24,9,0,[0,0,0,0],"정은원, 최윤호, 김선우",""],
+["초","인천","인천 서구유소년(U-12)",1,23,0,0,[0,0,0,0],"",""],
+["초","인천","인천 서화초",0,18,5,0,[0,0,0,0],"이지영, 조상우, 김정율",""],
+["초","인천","인천 숭의초",0,22,6,0,[0,0,0,0],"이재원, 박치국, 이정범",""],
+["초","인천","인천 아라유소년야구단(U-12)",1,28,0,0,[0,0,0,0],"",""],
+["초","인천","인천 연수구유소년(U-12)",1,37,0,0,[0,0,0,0],"",""],
+["초","인천","인천 영종도유소년(U-12)",1,20,0,0,[0,0,0,0],"",""],
+["초","인천","인천 유소년B(U-12)",1,46,0,0,[0,0,0,0],"",""],
+["초","인천","인천 창영초",0,25,5,0,[0,0,0,0],"류현진, 김택형, 김지성",""],
+["초","인천","인천 축현초",0,18,4,0,[0,0,0,0],"박시영, 장두성, 임현철",""],
+["초","경기","경기 관산초",0,10,3,0,[0,0,0,0],"김호령, 황성빈, 임종훈",""],
+["초","경기","경기 백마초",0,26,5,0,[0,0,0,0],"배제성, 성동현, 김대원",""],
+["초","경기","경기 부천북초",0,27,4,0,[0,0,0,0],"강백호, 박영현, 박명현",""],
+["초","경기","경기 삼일초",0,31,6,0,[0,0,0,0],"김주원, 이재익, 송승기",""],
+["초","경기","경기 서당초",0,19,3,0,[0,0,0,0],"이강준, 박정민, 김시온",""],
+["초","경기","경기 소래초",0,20,4,0,[0,0,0,0],"백승현, 김정우, 홍승원",""],
+["초","경기","경기 수원신곡초",0,33,9,0,[0,0,0,0],"정수빈, 임병욱, 홍현빈",""],
+["초","경기","경기 수진초",0,27,3,0,[0,0,0,0],"황영묵, 오원석, 이기석",""],
+["초","경기","경기 안양BC(U-12)",1,32,0,0,[0,0,0,0],"",""],
+["초","경기","경기 연현초",0,20,7,0,[0,0,0,0],"최원준, 김태오, 전경원",""],
+["초","경기","경기 용인시BC(U-12)",1,15,0,0,[0,0,0,0],"",""],
+["초","경기","경기 용인시기흥BC(U-12)",1,20,0,0,[0,0,0,0],"",""],
+["초","경기","경기 의왕부곡초",0,25,4,0,[0,0,0,0],"손호영, 김진호, 김종우",""],
+["초","경기","경기 파주시유소년(U-12)",1,25,0,0,[0,0,0,0],"",""],
+["초","경기","경기 현산초",0,30,0,0,[0,0,0,0],"",""],
+["초","경기","경기 희망대초",0,24,8,0,[0,0,0,0],"오규석, 손성빈, 오장한",""],
+["초","경기","경기 히터스베이스볼",1,14,0,0,[0,0,0,0],"",""],
+["초","강원","강원 강릉중앙초",0,4,0,0,[0,0,0,0],"",""],
+["초","강원","강원 소양초",0,16,0,0,[0,0,0,0],"",""],
+["초","강원","강원 영랑초",0,18,5,0,[0,0,0,0],"김재환, 양현, 박진형",""],
+["초","강원","강원 일산초",0,16,3,0,[0,0,0,0],"함덕주, 변우혁, 박승규",""],
+["초","대전","대전 꿈돌이BC(U-12)",1,17,0,0,[0,0,0,0],"",""],
+["초","대전","대전 신흥초",0,26,10,0,[0,0,0,0],"천재환, 임지열, 조영건",""],
+["초","대전","대전 유천초",0,29,7,0,[0,0,0,0],"이우성, 이한민, 박찬혁",""],
+["초","세종","세종 세종시유소년(U-12)",1,31,0,0,[0,0,0,0],"",""],
+["초","충북","충북 서원초",0,17,6,0,[0,0,0,0],"최정용, 최정원, 홍대인",""],
+["초","충북","충북 석교초",0,36,9,0,[0,0,0,0],"김선기, 심기정, 박상준",""],
+["초","충북","충북 우암초",0,24,5,0,[0,0,0,0],"주현상, 주권, 임종찬",""],
+["초","충남","충남 공주중동초",0,15,4,0,[0,0,0,0],"김영웅, 조효원, 곽동효",""],
+["초","충남","충남 온양온천초",0,19,5,0,[0,0,0,0],"이우찬, 김범수, 김무신",""],
+["초","충남","충남 천안남산초",0,21,8,0,[0,0,0,0],"구창모, 조민석, 전민재",""],
+["초","충남","충남 합덕초",0,15,0,0,[0,0,0,0],"",""],
+["초","광주","광주 대성초",0,38,13,0,[0,0,0,0],"나성범, 고영표, 정해영",""],
+["초","광주","광주 서림초",0,33,7,0,[0,0,0,0],"김성욱, 유로결, 박시원",""],
+["초","광주","광주 서석초",0,31,11,0,[0,0,0,0],"윤중현, 정성종, 김민혁",""],
+["초","광주","광주 송정동초",0,47,14,0,[0,0,0,0],"양의지, 허경민, 김현수",""],
+["초","광주","광주 수창초",0,41,14,0,[0,0,0,0],"최지훈, 하영민, 이호연",""],
+["초","광주","광주 학강초",0,42,8,0,[0,0,0,0],"양현종, 김원중, 최주환",""],
+["초","광주","광주 화정초",0,35,15,0,[0,0,0,0],"문동주, 장진혁, 김사윤",""],
+["초","전북","전북 군산남초",0,22,4,0,[0,0,0,0],"이준영, 김민범, 장세진",""],
+["초","전북","전북 군산신풍초",0,21,5,0,[0,0,0,0],"황대인, 고승민, 유준규",""],
+["초","전북","전북 진북BC(U-12)",1,20,8,0,[0,0,0,0],"최형우, 김재현, 황동하",""],
+["초","전남","전남 무안군유소년(U-12)",1,32,0,0,[0,0,0,0],"",""],
+["초","전남","전남 순천남산초",0,24,0,0,[0,0,0,0],"",""],
+["초","전남","전남 순천북초",0,18,9,0,[0,0,0,0],"채은성, 박성한, 이민우",""],
+["초","전남","전남 화순초",0,24,7,0,[0,0,0,0],"김선빈, 이승현, 홍건희",""],
+["초","대구","대구 남도초",0,29,7,0,[0,0,0,0],"김명신, 전상현, 김경묵",""],
+["초","대구","대구 본리초",0,31,9,0,[0,0,0,0],"구자욱, 배재준, 박세진",""],
+["초","대구","대구 옥산초",0,38,16,0,[0,0,0,0],"배찬승, 양현종, 백정현",""],
+["초","대구","대구 칠성초",0,36,9,0,[0,0,0,0],"박승욱, 채현우, 류효승",""],
+["초","경북","경북 대해초",0,33,0,0,[0,0,0,0],"",""],
+["초","경북","경북 도산초",0,28,0,0,[0,0,0,0],"",""],
+["초","부산","부산 감천초",0,28,5,0,[0,0,0,0],"장성우, 최지광, 김주완",""],
+["초","부산","부산 기장드림즈BC(U-12)",1,16,0,0,[0,0,0,0],"",""],
+["초","부산","부산 대연초",0,31,9,0,[0,0,0,0],"박진, 한동희, 주성원",""],
+["초","부산","부산 동일중앙초",0,31,0,0,[0,0,0,0],"",""],
+["초","부산","부산 사상BC(U-12)",1,28,0,0,[0,0,0,0],"",""],
+["초","부산","부산 수영초",0,45,22,0,[0,0,0,0],"노시환, 최민준, 정보근",""],
+["초","부산","부산 양정초",0,39,15,0,[0,0,0,0],"손아섭, 김태군, 박동원",""],
+["초","울산","울산 대현초BSC",2,24,0,0,[0,0,0,0],"",""],
+["초","울산","울산BC(U-12)",1,31,0,0,[0,0,0,0],"",""],
+["초","경남","경남 거제시공공SC(U-12)",1,20,0,0,[0,0,0,0],"",""],
+["초","경남","경남 김해삼성BC",1,22,0,0,[0,0,0,0],"",""],
+["초","경남","경남 무학BC(U-12)",1,27,6,0,[0,0,0,0],"신윤후, 이정현, 나균안",""],
+["초","경남","경남 밀양시야구스포츠클럽(U-12)",0,14,0,0,[0,0,0,0],"",""],
+["초","경남","경남 사파BC",1,24,0,0,[0,0,0,0],"",""],
+["초","경남","경남 양덕초",0,21,9,0,[0,0,0,0],"김민식, 강재민, 김시훈",""],
+["초","경남","경남 양산시BC(U-12)",1,22,0,0,[0,0,0,0],"",""],
+["초","경남","경남 창원BC(U-12)",1,19,0,0,[0,0,0,0],"",""],
+["초","경남","경남 함안BSC(U-12)",1,17,0,0,[0,0,0,0],"",""],
+["초","제주","제주 신광초",0,26,3,0,[0,0,0,0],"강민호, 권동진, 정해원",""],
+["초","제주","제주 제주남초",0,24,1,0,[0,0,0,0],"김재혁",""],
+["중","서울","GD챌린저스BC(U-15)",1,27,0,0,[0,0,0,0],"",""],
+["중","서울","서울 강남중",0,36,13,0,[0,0,0,0],"한승혁, 이영하, 주효상",""],
+["중","서울","서울 건대부중",0,47,20,0,[0,0,0,0],"박찬호, 박건우, 정우주",""],
+["중","서울","서울 경원중",0,43,6,0,[0,0,0,0],"최원태, 최원준, 김동욱",""],
+["중","서울","서울 대치중",0,44,13,0,[0,0,0,0],"고종욱, 안치홍, 최준우",""],
+["중","서울","서울 덕수중",0,54,25,0,[0,0,0,0],"문보경, 안우진, 최재훈",""],
+["중","서울","서울 동도중",0,32,0,0,[0,0,0,0],"",""],
+["중","서울","서울 동신중",0,42,0,0,[0,0,0,0],"",""],
+["중","서울","서울 배명중",0,54,9,0,[0,0,0,0],"문승원, 임병욱, 유영찬",""],
+["중","서울","서울 배재중",0,43,8,0,[0,0,0,0],"이정훈, 조이현, 김민혁",""],
+["중","서울","서울 상명중",0,34,5,0,[0,0,0,0],"조건희, 최동희, 황준서",""],
+["중","서울","서울 서울클럽중",0,22,0,0,[0,0,0,0],"",""],
+["중","서울","서울 선린중",0,52,15,0,[0,0,0,0],"박민우, 이재현, 최동환",""],
+["중","서울","서울 성남중",0,56,21,0,[0,0,0,0],"노경은, 김진성, 오선진",""],
+["중","서울","서울 신월중",0,39,0,0,[0,0,0,0],"",""],
+["중","서울","서울 양천중",0,42,17,0,[0,0,0,0],"박해민, 고우석, 이용찬",""],
+["중","서울","서울 언북중",0,42,15,0,[0,0,0,0],"심우준, 엄상백, 박정우",""],
+["중","서울","서울 영남중",0,39,0,0,[0,0,0,0],"",""],
+["중","서울","서울 영동중",0,43,9,0,[0,0,0,0],"김현수, 허준혁, 박신지",""],
+["중","서울","서울 영등포주니어BC(U-15)",1,23,0,0,[0,0,0,0],"",""],
+["중","서울","서울 이수중",0,37,16,0,[0,0,0,0],"황재균, 박건우, 강백호",""],
+["중","서울","서울 자양중",0,42,20,0,[0,0,0,0],"오지환, 곽빈, 김서현",""],
+["중","서울","서울 잠신중",0,48,21,0,[0,0,0,0],"이용규, 김민성, 임정호",""],
+["중","서울","서울 청량중",0,41,10,0,[0,0,0,0],"김건국, 박영빈, 이창용",""],
+["중","서울","서울 청원중",0,45,12,0,[0,0,0,0],"임찬규, 구승민, 김민수",""],
+["중","서울","서울 충암중",0,49,14,0,[0,0,0,0],"정현우, 박건우, 이원석",""],
+["중","서울","서울 홍은중",0,40,9,0,[0,0,0,0],"김현수, 김대현, 권광민",""],
+["중","서울","서울 휘문중",0,49,24,0,[0,0,0,0],"우규민, 김재윤, 유강남",""],
+["중","인천","인천 동산중",0,45,10,0,[0,0,0,0],"류현진, 정현우, 장승현",""],
+["중","인천","인천 동인천중",0,38,17,0,[0,0,0,0],"이창진, 신민재, 이정범",""],
+["중","인천","인천 부평BC",1,16,0,0,[0,0,0,0],"",""],
+["중","인천","인천 상인천중",0,42,19,0,[0,0,0,0],"김재환, 김택연, 이재원",""],
+["중","인천","인천 서구BC(U-15)",1,25,0,0,[0,0,0,0],"",""],
+["중","인천","인천 신흥중",0,40,6,0,[0,0,0,0],"이지영, 박시영, 박치국",""],
+["중","인천","인천 연수구야구단(U-15)",1,35,0,0,[0,0,0,0],"",""],
+["중","인천","인천 재능야구단",1,49,8,0,[0,0,0,0],"김택형, 장두성, 김지성",""],
+["중","경기","경기 개군중",0,38,6,0,[0,0,0,0],"장창훈, 윤성환, 조경민",""],
+["중","경기","경기 경민중",0,38,0,0,[0,0,0,0],"",""],
+["중","경기","경기 광탄중BC(U-15)",2,29,0,0,[0,0,0,0],"",""],
+["중","경기","경기 금릉중",0,34,0,0,[0,0,0,0],"",""],
+["중","경기","경기 남사중야구단(U-15)",2,19,0,0,[0,0,0,0],"",""],
+["중","경기","경기 단월중",0,45,0,0,[0,0,0,0],"",""],
+["중","경기","경기 대원중",0,41,5,0,[0,0,0,0],"윤동희, 박명현, 김서준",""],
+["중","경기","경기 라온중",0,28,0,0,[0,0,0,0],"",""],
+["중","경기","경기 매송중",0,34,11,0,[0,0,0,0],"홍창기, 최항, 홍현빈",""],
+["중","경기","경기 매향중",0,40,12,0,[0,0,0,0],"신민혁, 김성진, 송승기",""],
+["중","경기","경기 모가중",0,29,6,0,[0,0,0,0],"김지찬, 최승용, 차동영",""],
+["중","경기","경기 부천중",0,36,8,0,[0,0,0,0],"박영현, 윤정빈, 홍원표",""],
+["중","경기","경기 서호중BC(U-15)",2,40,0,0,[0,0,0,0],"",""],
+["중","경기","경기 성일중",0,38,8,0,[0,0,0,0],"김진호, 황영묵, 전용주",""],
+["중","경기","경기 소래중",0,42,0,0,[0,0,0,0],"",""],
+["중","경기","경기 송전중",0,30,4,0,[0,0,0,0],"정철원, 최지웅, 안민겸",""],
+["중","경기","경기 수원북중SBC(U-15)",2,41,8,0,[0,0,0,0],"정수빈, 이지강, 이한",""],
+["중","경기","경기 신일중",0,25,0,0,[0,0,0,0],"",""],
+["중","경기","경기 신흥중",0,29,0,0,[0,0,0,0],"",""],
+["중","경기","경기 양주시BC(U-15)",1,23,0,0,[0,0,0,0],"",""],
+["중","경기","경기 원당중",0,29,4,0,[0,0,0,0],"이현민, 김대원, 김서준",""],
+["중","경기","경기 율곡중",0,28,0,0,[0,0,0,0],"",""],
+["중","경기","경기 인창중",0,35,0,0,[0,0,0,0],"",""],
+["중","경기","경기 정남SBC(U-15)",1,36,0,0,[0,0,0,0],"",""],
+["중","경기","경기 중앙중",0,38,0,0,[0,0,0,0],"",""],
+["중","경기","경기 진위BC(U-15)",1,28,0,0,[0,0,0,0],"",""],
+["중","경기","경기 청담중",0,36,0,0,[0,0,0,0],"",""],
+["중","경기","경기 평촌중",0,39,11,0,[0,0,0,0],"최정, 손호영, 김태훈",""],
+["중","경기","동수원BC(U-15)",1,25,0,0,[0,0,0,0],"",""],
+["중","경기","용인모현야구단(U-15)",1,16,0,0,[0,0,0,0],"",""],
+["중","강원","강원 경포중",0,28,6,0,[0,0,0,0],"조수행, 박진형, 박주찬",""],
+["중","강원","강원 설악중",0,21,0,0,[0,0,0,0],"",""],
+["중","강원","강원 원주중",0,30,3,0,[0,0,0,0],"함덕주, 하현규, 김백산",""],
+["중","강원","강원 춘천중",0,19,0,0,[0,0,0,0],"",""],
+["중","강원","원주타이탄스(U-15)",1,14,0,0,[0,0,0,0],"",""],
+["중","대전","대전 버드내중",0,33,0,0,[0,0,0,0],"",""],
+["중","대전","대전 충남중",0,35,8,0,[0,0,0,0],"조영건, 이영빈, 홍서연",""],
+["중","대전","대전 한밭중",0,31,12,0,[0,0,0,0],"양현, 이우성, 윤수녕",""],
+["중","세종","세종 세종공공SC(U-15)",1,21,0,0,[0,0,0,0],"",""],
+["중","세종","세종 인터미들주니어",1,29,0,0,[0,0,0,0],"",""],
+["중","충북","충북 세광중",0,37,18,0,[0,0,0,0],"김선기, 최정용, 권동진",""],
+["중","충북","충북 청주시이글스(U-15)",0,22,0,0,[0,0,0,0],"",""],
+["중","충북","충북 청주중",0,32,5,0,[0,0,0,0],"주현상, 주권, 최정원",""],
+["중","충남","충남 계룡퓨처스(U-15)",1,28,0,0,[0,0,0,0],"",""],
+["중","충남","충남 공주중",0,36,6,0,[0,0,0,0],"천재환, 제환유, 곽도규",""],
+["중","충남","충남 메티스(U-15)",1,28,0,0,[0,0,0,0],"",""],
+["중","충남","충남 온양중",0,29,10,0,[0,0,0,0],"이우찬, 김범수, 조효원",""],
+["중","충남","충남 외산중",0,30,0,0,[0,0,0,0],"",""],
+["중","충남","충남 천안북중",0,30,10,0,[0,0,0,0],"강승호, 김인태, 안치영",""],
+["중","충남","충남 홍성BC(U-15)",1,23,0,0,[0,0,0,0],"",""],
+["중","광주","광주 UABC(U-15)",1,14,0,0,[0,0,0,0],"",""],
+["중","광주","광주 광산구BC(U-15)",1,32,0,0,[0,0,0,0],"",""],
+["중","광주","광주 동성중",0,34,24,0,[0,0,0,0],"양현종, 고영표, 김원중",""],
+["중","광주","광주 무등BC",1,33,22,0,[0,0,0,0],"양의지, 최지훈, 문동주",""],
+["중","광주","광주 진흥중",0,36,16,0,[0,0,0,0],"나성범, 이승현, 하영민",""],
+["중","광주","광주 충장BC",1,34,15,0,[0,0,0,0],"허경민, 서건창, 김성욱",""],
+["중","전북","전북 군산BC(U-15)",1,28,0,0,[0,0,0,0],"",""],
+["중","전북","전북 군산에이스BC",1,22,0,0,[0,0,0,0],"",""],
+["중","전북","전북 대자인SC(U-15)",1,32,0,0,[0,0,0,0],"",""],
+["중","전북","전북 이평BC",1,20,0,0,[0,0,0,0],"",""],
+["중","전북","전북 전주시전라BC",1,31,7,0,[0,0,0,0],"김재현, 김인범, 황동하",""],
+["중","전남","전남 세지중",0,31,0,0,[0,0,0,0],"",""],
+["중","전남","전남 세한SC",1,18,0,0,[0,0,0,0],"",""],
+["중","전남","전남 순천이수중",0,36,7,0,[0,0,0,0],"채은성, 이민우, 박계범",""],
+["중","전남","전남 여수중",0,25,5,0,[0,0,0,0],"박성한, 이태양, 최명경",""],
+["중","전남","전남 화순중",0,30,6,0,[0,0,0,0],"김선빈, 김현수, 홍건희",""],
+["중","대구","대구 경상중",0,45,14,0,[0,0,0,0],"배재준, 류효승, 김경묵",""],
+["중","대구","대구 경운중",0,49,10,0,[0,0,0,0],"박세웅, 임기영, 박세진",""],
+["중","대구","대구 달성군BC(U-15)",1,25,0,0,[0,0,0,0],"",""],
+["중","대구","대구 대구중",0,44,10,0,[0,0,0,0],"백정현, 김명신, 최충연",""],
+["중","대구","대구 북구SC(U-15)",1,27,0,0,[0,0,0,0],"",""],
+["중","대구","대구 원BC",1,24,0,0,[0,0,0,0],"",""],
+["중","대구","대구 협성경복중",0,54,21,0,[0,0,0,0],"구자욱, 원태인, 배찬승",""],
+["중","경북","경북 경주중",0,30,0,0,[0,0,0,0],"",""],
+["중","경북","경북 구미중",0,29,0,0,[0,0,0,0],"",""],
+["중","경북","경북 글로벌선진",0,23,0,0,[0,0,0,0],"",""],
+["중","경북","경북 포항제철중",0,30,4,0,[0,0,0,0],"강민호, 문성주, 김성진",""],
+["중","경북","경북 포항중",0,22,0,0,[0,0,0,0],"",""],
+["중","부산","부산 개성중SBC",2,35,31,0,[0,0,0,0],"손아섭, 안현민, 박동원",""],
+["중","부산","부산 경남중",0,35,23,0,[0,0,0,0],"장성우, 노시환, 전병우",""],
+["중","부산","부산 기장BC(U-15)",1,31,0,0,[0,0,0,0],"",""],
+["중","부산","부산 남구부머스주니어(U-15)",1,19,0,0,[0,0,0,0],"",""],
+["중","부산","부산 대신중SBC",2,37,7,0,[0,0,0,0],"김태훈, 최지광, 전사민",""],
+["중","부산","부산 대천SBC",1,36,10,0,[0,0,0,0],"한유섬, 한석현, 오석주",""],
+["중","부산","부산 부산중",0,39,7,0,[0,0,0,0],"김대유, 박진, 박지한",""],
+["중","부산","부산 센텀중SBC",2,26,10,0,[0,0,0,0],"이준호, 윤준호, 이준우",""],
+["중","부산","부산 신정중SBC",2,30,0,0,[0,0,0,0],"",""],
+["중","부산","부산BC(U-15)",1,29,0,0,[0,0,0,0],"",""],
+["중","울산","울산 제일중BC",2,28,0,0,[0,0,0,0],"",""],
+["중","경남","경남 내동중",0,32,11,0,[0,0,0,0],"김태현, 장지훈, 손용준",""],
+["중","경남","경남 마산동중",0,34,9,0,[0,0,0,0],"이정현, 이승헌, 김시훈",""],
+["중","경남","경남 마산중",0,21,0,0,[0,0,0,0],"",""],
+["중","경남","경남 밀양DMBC(U-15)",1,27,0,0,[0,0,0,0],"",""],
+["중","경남","경남 신월중",0,33,0,0,[0,0,0,0],"",""],
+["중","경남","경남 야로BC(U-15)",1,26,0,0,[0,0,0,0],"",""],
+["중","경남","경남 양산시BC(U-15)",1,44,0,0,[0,0,0,0],"",""],
+["중","경남","경남 외포중",0,30,0,0,[0,0,0,0],"",""],
+["중","경남","경남 원동중",0,41,5,0,[0,0,0,0],"박강민, 이채호, 김성윤",""],
+["중","경남","경남 진례중SBC(U-15)",2,30,0,0,[0,0,0,0],"",""],
+["중","경남","경남 함안BSC(U-15)",1,33,0,0,[0,0,0,0],"",""],
+["중","제주","제주 제주제일중",0,25,1,0,[0,0,0,0],"김재혁",""],
+["고","서울","GD챌린저스BC(U-18)",1,20,0,0,[0,0,0,0],"",""],
+["고","서울","경기고",0,64,28,1,[0,0,1,0],"황재균(KT), 오지환(LG), 김강률(LG), 고종욱(KIA)","오승환"],
+["고","서울","경기상업고",0,58,8,0,[0,0,0,0],"이준기(SSG), 김재상(삼성), 김한중(두산), 유재현(NC)",""],
+["고","서울","경동고",0,60,4,3,[0,1,2,0],"최동환(KT), 임태윤(SSG), 임서준(두산), 이태훈(LG)",""],
+["고","서울","덕수고",0,47,33,20,[3,7,7,3],"정현우(키움), 김건국(KIA), 최재훈(한화), 한승혁(KT)","민병헌"],
+["고","서울","명지BC(U-18)",1,25,0,0,[0,0,0,0],"",""],
+["고","서울","배명고",0,58,15,4,[0,1,1,2],"곽빈(두산), 문승원(SSG), 문상철(KT), 오선우(KIA)",""],
+["고","서울","배재고",0,39,8,1,[1,0,0,0],"김민혁(KT), 김한별(NC), 신우열(두산), 장민호(KT)",""],
+["고","서울","서울HG야구단(U-18)",1,22,0,0,[0,0,0,0],"",""],
+["고","서울","서울HK야구단(U-18)",1,37,0,0,[0,0,0,0],"",""],
+["고","서울","서울고",0,51,36,8,[4,1,1,2],"박건우(NC), 최원태(삼성), 강백호(한화), 이재현(삼성)",""],
+["고","서울","서울동산고",0,52,1,0,[0,0,0,0],"윤서현(NC)",""],
+["고","서울","서울디자인고",0,53,4,0,[0,0,0,0],"소이현(NC), 이종혁(두산), 이용준(NC), 최용하(고양)",""],
+["고","서울","서울아이티고BC",2,26,0,0,[0,0,0,0],"",""],
+["고","서울","서울자동차고",0,37,1,0,[0,0,0,0],"전하원(롯데)",""],
+["고","서울","서울컨벤션고",0,54,2,0,[0,0,0,0],"이도우(SSG), 김상호(삼성)",""],
+["고","서울","선린인터넷고",0,46,13,9,[2,2,5,0],"정은재(두산), 김규성(KIA), 김대현(LG), 홍성호(두산)",""],
+["고","서울","성남고",0,60,21,5,[0,2,3,0],"노경은(SSG), 오선진(키움), 배정대(KT), 이정용(LG)","박병호"],
+["고","서울","세명컴퓨터고야구단",2,35,0,0,[0,0,0,0],"",""],
+["고","서울","신일고",0,36,22,12,[0,2,8,2],"김현수(KT), 박해민(LG), 양석환(두산), 문보경(LG)","봉중근"],
+["고","서울","우신고",0,56,0,0,[0,0,0,0],"",""],
+["고","서울","장충고",0,50,34,4,[1,1,2,0],"박찬호(두산), 김현수(KIA), 박건우(롯데), 김현수(롯데)",""],
+["고","서울","중앙고",0,36,1,2,[0,1,1,0],"고준혁(KT)",""],
+["고","서울","청원고",0,57,10,2,[0,2,0,0],"구승민(롯데), 오태곤(SSG), 김민수(KT), 문용익(KT)",""],
+["고","서울","충암고",0,52,25,12,[2,1,4,5],"고우석(LG), 박건우(KT), 류지혁(삼성), 박영빈(NC)",""],
+["고","서울","한광BC(U-18)",1,25,0,0,[0,0,0,0],"",""],
+["고","서울","휘문고",0,45,38,8,[2,2,1,3],"임찬규(LG), 박민우(NC), 안우진(키움), 안우진(롯데)","이정후"],
+["고","인천","동산고",0,42,12,10,[1,6,2,1],"류현진(한화), 이건욱(SSG), 김택형(SSG), 한경빈(한화)","김혜성, 최지만"],
+["고","인천","인천고",0,46,28,6,[1,2,2,1],"김재환(SSG), 김택연(두산), 정현우(KT), 이재원(한화)",""],
+["고","인천","제물포고",0,66,17,0,[0,0,0,0],"이지영(SSG), 박시영(롯데), 장승현(삼성), 박치국(두산)",""],
+["고","경기","경기항공고",0,43,6,0,[0,0,0,0],"윤성환(NC), 김서준(삼성), 성준서(LG), 이주호(두산)",""],
+["고","경기","경민IT고",0,28,0,0,[0,0,0,0],"",""],
+["고","경기","김포과학기술고",0,30,0,0,[0,0,0,0],"",""],
+["고","경기","라온고",0,49,9,0,[0,0,0,0],"김지찬(삼성), 송재영(롯데), 윤성보(SSG), 김지용(LG)",""],
+["고","경기","백송고",0,42,2,0,[0,0,0,0],"조영건(키움), 김도현(SSG)",""],
+["고","경기","부원고야구단",2,39,0,0,[0,0,0,0],"",""],
+["고","경기","비봉고",0,45,4,0,[0,0,0,0],"최우석(NC), 이태준(고양), 박정훈(키움), 최요한(NC)",""],
+["고","경기","상우고야구단",2,36,2,0,[0,0,0,0],"이명원(SSG), 신정환(삼성)",""],
+["고","경기","세원고",0,30,0,0,[0,0,0,0],"",""],
+["고","경기","소래고",0,49,5,0,[0,0,0,0],"황성빈(롯데), 이지강(LG), 최승용(두산), 심건보(두산)",""],
+["고","경기","수원야구단(U-18)",1,25,0,0,[0,0,0,0],"",""],
+["고","경기","신흥고",0,30,2,0,[0,0,0,0],"이창용(삼성), 이영재(롯데)",""],
+["고","경기","안산공업고",0,40,8,1,[1,0,0,0],"김광현(SSG), 홍창기(LG), 김호준(두산), 정철원(롯데)",""],
+["고","경기","야탑고",0,38,20,1,[0,0,0,1],"윤동희(롯데), 박정수(두산), 김태연(한화), 정동윤(SSG)","김하성, 박효준"],
+["고","경기","유신고",0,42,31,4,[0,2,1,1],"최정(SSG), 소형준(KT), 김주원(NC), 박영현(KT)",""],
+["고","경기","율곡고야구단",2,44,3,0,[0,0,0,0],"이준혁(NC), 김시온(삼성), 김지성(고양)",""],
+["고","경기","의왕BC(U-18)",1,28,0,0,[0,0,0,0],"",""],
+["고","경기","인창고",0,36,5,0,[0,0,0,0],"강이준(KIA), 이현민(KT), 강석현(LG), 원종혁(한화)",""],
+["고","경기","장안고",0,40,5,0,[0,0,0,0],"손성빈(롯데), 오장한(NC), 신범준(KT), 강건(KT)",""],
+["고","경기","진영고",0,44,0,0,[0,0,0,0],"",""],
+["고","경기","청담고",0,50,5,0,[0,0,0,0],"최원준(한화), 최지웅(KIA), 정진호(KT), 류현곤(SSG)",""],
+["고","경기","충훈고",0,43,4,0,[0,0,0,0],"손호영(롯데), 황영묵(한화), 김대원(LG), 김서준(키움)",""],
+["고","경기","화성동탄B(U-18)",1,31,0,0,[0,0,0,0],"",""],
+["고","강원","강릉고",0,44,18,2,[1,0,1,0],"조수행(두산), 박진형(키움), 박주찬(NC), 이인한(롯데)",""],
+["고","강원","강원고",0,23,1,0,[0,0,0,0],"임지민(NC)",""],
+["고","강원","상동고",0,44,1,0,[0,0,0,0],"임종훈(두산)",""],
+["고","강원","설악고",0,31,4,0,[0,0,0,0],"최성영(NC), 장창훈(NC), 전다민(두산), 이강준(키움)",""],
+["고","강원","원주고",0,27,5,0,[0,0,0,0],"함덕주(LG), 하현규(LG), 이기석(두산), 김건희(키움)",""],
+["고","대전","대전고",0,48,14,4,[2,1,0,1],"양현(삼성), 김재현(키움), 이우성(NC), 조상우(KIA)","구대성"],
+["고","대전","대전제일고",0,36,1,0,[0,0,0,0],"정성헌(두산)",""],
+["고","세종","세종BC(U-18)",1,21,0,0,[0,0,0,0],"",""],
+["고","충북","세광고",0,48,24,2,[0,1,1,0],"김선기(키움), 최정용(KIA), 권동진(KT), 김형준(NC)",""],
+["고","충북","청주고",0,40,7,0,[0,0,0,0],"주현상(한화), 주권(KT), 최정원(NC), 박진우(삼성)",""],
+["고","충남","공주고",0,42,7,3,[2,1,0,0],"조효원(NC), 제환유(두산), 곽도규(KIA), 엄지민(두산)","박찬호(투수)"],
+["고","충남","북일고",0,39,25,11,[3,1,2,5],"장시환(LG), 이우찬(LG), 강승호(두산), 김인태(두산)","김태균"],
+["고","충남","아산BC(U-18)",1,20,0,0,[0,0,0,0],"",""],
+["고","충남","천안CSBC(U-18)",1,23,0,0,[0,0,0,0],"",""],
+["고","광주","광주동성고",0,35,27,7,[2,2,1,2],"양현종(KIA), 김원중(롯데), 김도영(KIA), 최주환(키움)",""],
+["고","광주","광주제일고",0,38,30,17,[6,4,6,1],"허경민(KT), 최지훈(SSG), 정해영(KIA), 서건창(키움)","선동열, 이종범, 서재응, 김병현, 최희섭, 강정호"],
+["고","광주","광주진흥고",0,38,15,3,[2,0,0,1],"양의지(두산), 나성범(KIA), 문동주(한화), 김성욱(SSG)",""],
+["고","전북","군산상일고",0,48,11,12,[4,2,3,3],"원종현(키움), 박종훈(SSG), 김호령(KIA), 이준영(KIA)","조계현"],
+["고","전북","인상고",0,28,2,0,[0,0,0,0],"황동하(KIA), 양가온솔(NC)",""],
+["고","전북","전북인공지능고",0,33,0,0,[0,0,0,0],"",""],
+["고","전북","전주고",0,43,19,3,[0,1,1,1],"최형우(삼성), 정우주(한화), 김인범(고양), 박로건(롯데)",""],
+["고","전북","한국마사고BC",2,32,0,0,[0,0,0,0],"",""],
+["고","전남","광남고BC",2,35,0,0,[0,0,0,0],"",""],
+["고","전남","순천효천고BC",2,47,10,0,[0,0,0,0],"채은성(한화), 박성한(SSG), 이태양(KIA), 이민우(한화)",""],
+["고","전남","화순고",0,31,10,0,[0,0,0,0],"김선빈(KIA), 고영표(KT), 이승현(삼성), 홍건희(KIA)",""],
+["고","대구","경북고",0,63,23,22,[6,8,4,4],"박세웅(롯데), 원태인(삼성), 김상수(KT), 임기영(삼성)","이승엽, 배지환"],
+["고","대구","대구고",0,60,17,8,[3,1,0,4],"구자욱(삼성), 배찬승(삼성), 양현종(키움), 이재학(NC)",""],
+["고","대구","대구북구SC(U-18)",1,29,0,0,[0,0,0,0],"",""],
+["고","대구","대구상원고",0,63,19,12,[2,6,2,2],"백정현(삼성), 김민수(LG), 박승욱(롯데), 김성민(키움)","이만수, 양준혁"],
+["고","경북","경주고",0,33,3,0,[0,0,0,0],"전준우(롯데), 권희동(NC), 홍준영(삼성)",""],
+["고","경북","도개고",0,29,0,0,[0,0,0,0],"",""],
+["고","경북","예일메디텍고",0,32,0,0,[0,0,0,0],"",""],
+["고","경북","의성고",0,49,0,0,[0,0,0,0],"",""],
+["고","경북","포항제철고",0,32,10,0,[0,0,0,0],"강민호(삼성), 김정호(NC), 한차현(KT), 김성윤(삼성)",""],
+["고","부산","개성고",0,47,12,4,[0,2,1,1],"박동원(LG), 전병우(삼성), 주성원(키움), 박지한(NC)",""],
+["고","부산","경남고",0,57,43,20,[1,9,7,3],"장성우(KT), 노시환(한화), 한유섬(SSG), 서진용(SSG)","최동원, 이대호"],
+["고","부산","부경고",0,38,3,3,[2,1,0,0],"김태훈(삼성), 천현재(두산), 엄장윤(롯데)",""],
+["고","부산","부산고",0,45,34,14,[6,3,1,4],"손아섭(두산), 김태군(KIA), 김대유(KIA), 도태훈(NC)","추신수"],
+["고","부산","부산공업고",0,41,4,1,[0,1,0,0],"강준서(삼성), 최용준(SSG), 김동현(NC), 정현창(KIA)",""],
+["고","울산","울산BC(U-18)",1,27,0,0,[0,0,0,0],"",""],
+["고","경남","거제BC(U-18)",1,24,0,0,[0,0,0,0],"",""],
+["고","경남","금남고",0,26,0,0,[0,0,0,0],"",""],
+["고","경남","김해고",0,41,4,1,[0,0,1,0],"김태현(NC), 장지훈(SSG), 손용준(LG), 김유성(두산)",""],
+["고","경남","마산고",0,52,13,0,[0,0,0,0],"안현민(KT), 김민식(SSG), 신윤후(롯데), 김시훈(KIA)",""],
+["고","경남","마산용마고",0,50,21,0,[0,0,0,0],"김민우(한화), 안상현(SSG), 강재민(한화), 이정현(KT)",""],
+["고","경남","물금고",0,45,6,0,[0,0,0,0],"김영웅(삼성), 손주환(NC), 곽동효(KIA), 김상준(삼성)",""],
+["고","경남","밀양BC(U-18)",1,21,0,0,[0,0,0,0],"",""],
+["고","경남","야로고BC",2,32,0,0,[0,0,0,0],"",""],
+["고","경남","창녕SC(U-18)",1,31,0,0,[0,0,0,0],"",""],
+["고","경남","창원공고야구단",2,38,0,0,[0,0,0,0],"",""],
+["고","제주","제주고",0,28,3,0,[0,0,0,0],"조이현(KT), 오석주(키움), 김재혁(삼성)",""]];
+// 학교 특징 (게임용 규칙. 실제 자료의 우승 횟수와 KBO 출신 선수 수로 정해요)
+const TRAITS={
+ bat:{n:"타격 훈련 중심",d:"파워·컨택 훈련 보너스",st:["파워","컨택"]},
+ pit:{n:"투수 육성 중심",d:"투수 능력치 훈련 보너스",st:["제구","구속","구위","위기관리"]},
+ def:{n:"수비·주루 중심",d:"송구·수비·주루 훈련 보너스",st:["송구","수비","주루"]},
+ skill:{n:"프로 사관학교",d:"프로 선수를 많이 키운 곳 · 모든 훈련 보너스",st:null},
+ star:{n:"전국 강호",d:"인지도 1.5배, 상대가 강함, 드래프트 유리",st:[]},
+ care:{n:"클럽·체력 관리",d:"쉬면 체력 +10 더",st:[]}};
+const REGIONS=["서울","인천","경기","강원","대전","세종","충북","충남","광주","전북","전남","대구","경북","부산","울산","경남","제주"];
+const TYPE_N=["학교","클럽팀","학교 연계팀"];
+const SCH=SCH_RAW.map(([s,r,n,ty,p,k,w,wd,stars,leg])=>{
+  let t;
+  if(s==="고"?(w>=8||k>=33):k>=15)t="star";
+  else if(k>=(s==="고"?15:8))t="skill";
+  else if(ty!==0)t="care";
+  else{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%997;t=["bat","pit","def"][h%3]}
+  return {s,r,n,ty,p,k,w,wd,stars,leg,t};
+});
+const schByName=n=>SCH.find(x=>x.n===n);
+function schInfo(x){ // 학교 카드에 들어가는 한 줄 설명
+  const a=[`📍 ${x.r}`,TYPE_N[x.ty],`선수 ${x.p}명`];
+  if(x.k)a.push(`KBO 출신 ${x.k}명`);
+  let h=a.join(" · ");
+  if(x.w)h+=`<br>🏆 4대 대회 우승 ${x.w}회 (대통령배 ${x.wd[0]} · 청룡기 ${x.wd[1]} · 황금사자기 ${x.wd[2]} · 봉황대기 ${x.wd[3]})`;
+  if(x.stars)h+=`<br>⭐ 선배: ${esc(x.stars.split(",").slice(0,3).join(","))}${x.leg?` · 대선배 ${esc(x.leg)}`:""}`;
+  return h;
+}
+// 지역 고르기 + 학교 목록 (새 선수 만들기와 진학 화면이 함께 써요)
+// 고향 지역의 KBO 연고 팀
+const HOME_TEAM={"서울":["LG","두산","키움"],"인천":["SSG"],"경기":["KT"],"강원":[],"대전":["한화"],"세종":["한화"],"충북":["한화"],"충남":["한화"],
+ "광주":["KIA"],"전북":["KIA"],"전남":["KIA"],"대구":["삼성"],"경북":["삼성"],"부산":["롯데"],"울산":["롯데"],"경남":["NC","롯데"],"제주":[]};
+const isHomeTeam=t=>!!(P&&P.home&&(HOME_TEAM[P.home]||[]).includes(t));
+function schoolPicker(box,stage,region,sel,noChips){
+  const list=SCH.filter(x=>x.s===stage&&x.r===region).sort((a,b)=>b.w-a.w||b.k-a.k||a.n.localeCompare(b.n));
+  box.innerHTML=(noChips?"":`<div class="regions">${REGIONS.filter(r=>SCH.some(x=>x.s===stage&&x.r===r)).map(r=>`<button class="chip rg" data-rg="${r}" aria-pressed="${r===region}">${r}</button>`).join("")}</div>`)+
+    `<div class="slist">${list.map(x=>`<button class="offer sch" data-sn="${esc(x.n)}" aria-pressed="${x.n===sel}"><span><b>${esc(x.n)}</b> <small class="tr">${TRAITS[x.t].n}</small><br><small>${schInfo(x)}</small></span></button>`).join("")}</div>`;
+}
+// 구종: 레벨이 오르면 새로 장착
+const PITCH=[
+ {n:"직구",lv:1,st:["구속"],k:.55,b:0,d:"빠른 공 정면 승부"},
+ {n:"슬라이더",lv:1,st:["구위"],k:.5,b:0,d:"옆으로 휘는 공"},
+ {n:"커브",lv:3,st:["구위"],k:.45,b:.03,d:"크게 떨어지는 공"},
+ {n:"체인지업",lv:4,st:["제구"],k:.35,b:.04,d:"타이밍 뺏기, 땅볼 유도"},
+ {n:"스위퍼",lv:6,st:["구위","구속"],k:.6,b:.05,d:"크게 휘는 최신 변화구"},
+ {n:"너클볼",lv:8,st:["제구"],k:.5,b:0,kn:1,d:"어디로 갈지 모르는 마구"}];
+// 게임용으로 지어낸 능력치 (실제 기록 아님). b = 태어난 해
+const KBO=[
+{n:"김도영",t:"KIA",p:"야수",r:"3루수",no:5,b:2003,s:[70,85,88,90,72]},
+{n:"최형우",t:"삼성",p:"야수",r:"좌익수",no:34,b:1983,s:[55,85,88,35,55]},
+{n:"노시환",t:"한화",p:"야수",r:"3루수",no:8,b:2000,s:[78,86,78,60,75]},
+{n:"양의지",t:"두산",p:"야수",r:"포수",no:25,b:1987,s:[80,78,86,40,85]},
+{n:"박해민",t:"LG",p:"야수",r:"중견수",no:17,b:1990,s:[75,45,75,88,92]},
+{n:"최정",t:"SSG",p:"야수",r:"3루수",no:14,b:1987,s:[72,85,78,50,72]},
+{n:"안현민",t:"KT",p:"야수",r:"우익수",no:23,b:2003,s:[70,88,82,70,65]},
+{n:"임지열",t:"키움",p:"야수",r:"좌익수",no:33,b:1995,s:[65,72,75,65,68]},
+{n:"한동희",t:"롯데",p:"야수",r:"3루수",no:25,b:1999,s:[70,80,72,40,70]},
+{n:"박민우",t:"NC",p:"야수",r:"2루수",no:2,b:1993,s:[72,50,88,78,80]},
+{n:"원태인",t:"삼성",p:"투수",r:"선발",no:18,b:2000,s:[82,78,82,85]},
+{n:"문동주",t:"한화",p:"투수",r:"선발",no:1,b:2003,s:[65,95,85,70]},
+{n:"안우진",t:"키움",p:"투수",r:"선발",no:41,b:1999,s:[72,96,90,78]},
+{n:"곽빈",t:"두산",p:"투수",r:"선발",no:47,b:1999,s:[72,86,84,75]},
+{n:"고영표",t:"KT",p:"투수",r:"선발",no:1,b:1991,s:[92,65,85,85]},
+{n:"박세웅",t:"롯데",p:"투수",r:"선발",no:21,b:1995,s:[76,82,80,75]},
+{n:"구창모",t:"NC",p:"투수",r:"선발",no:59,b:1997,s:[80,82,85,72]},
+{n:"양현종",t:"KIA",p:"투수",r:"선발",no:54,b:1988,s:[85,72,80,92]},
+{n:"김광현",t:"SSG",p:"투수",r:"선발",no:29,b:1988,s:[86,78,82,92]},
+{n:"임찬규",t:"LG",p:"투수",r:"선발",no:1,b:1992,s:[85,68,75,82]}];
+const KEY="jiwoong-baseball-v1",TKEY="jiwoong-baseball-theme",HKEY="jiwoong-baseball-hall",SKEY="jiwoong-baseball-settings";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const chance=p=>Math.random()<p;
+const r1=x=>Math.round(x*10)/10;
+const won=x=>x<=0?"0원":x<1?`${Math.round(x*10000).toLocaleString()}만원`:`${r1(x)}억`;
+const wonS=x=>!x?"-":x<1?`${Math.round(x*10000)}만`:`${r1(x)}억`;
+const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let P=null,pos="야수",role="유격수",kt="야수",base={},bonus=0,G=null,tab="stat",teamNext=null,SAL=null;
+const SET={z:1,sp:1};
+const isPro=()=>P.stage==="2군"||P.stage==="1군";
+const avgStat=()=>{const v=Object.values(P.s);return v.reduce((a,b)=>a+b,0)/v.length};
+const lv=()=>clamp(Math.floor(avgStat()/10)+1,1,10);
+const maxHp=()=>clamp(100-Math.max(0,P.age-32)*3,55,100);
+const trait=()=>!isPro()&&P.school&&P.school.t?P.school.t:null;
+const traitStats=t=>t==="skill"?STATS[P.pos]:(TRAITS[t]&&TRAITS[t].st)||[];
+
+// ---------- 설정: 크기, 밝기, 속도 ----------
+function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem(TKEY,t)}catch(e){}
+  for(const b of document.querySelectorAll("[data-th]"))b.setAttribute("aria-pressed",b.dataset.th===t)}
+function applySet(){
+  document.documentElement.style.setProperty("--z",SET.z);
+  for(const b of document.querySelectorAll("[data-z]"))b.setAttribute("aria-pressed",+b.dataset.z===SET.z);
+  for(const b of document.querySelectorAll("[data-sp]"))b.setAttribute("aria-pressed",+b.dataset.sp===SET.sp);
+  try{localStorage.setItem(SKEY,JSON.stringify(SET))}catch(e){}
+}
+try{Object.assign(SET,JSON.parse(localStorage.getItem(SKEY))||{})}catch(e){}
+applySet();
+try{setTheme(localStorage.getItem(TKEY)||"dark")}catch(e){setTheme("dark")}
+$("b-set").addEventListener("click",()=>$("setbox").classList.toggle("hide"));
+$("set-close").addEventListener("click",()=>$("setbox").classList.add("hide"));
+for(const b of document.querySelectorAll("[data-z]"))b.addEventListener("click",()=>{SET.z=+b.dataset.z;applySet()});
+for(const b of document.querySelectorAll("[data-sp]"))b.addEventListener("click",()=>{SET.sp=+b.dataset.sp;applySet()});
+for(const b of document.querySelectorAll("[data-th]"))b.addEventListener("click",()=>setTheme(b.dataset.th));
+
+// ---------- 저장 ----------
+function newRec(){return {g:0,ab:0,h:0,hr:0,rbi:0,bb:0,w:0,l:0,sv:0,ip:0,er:0,k:0,tw:0,tl:0}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
+function teamName(st){return {"초":"리틀야구단","중":"중학교 야구부","고":"고등학교 야구부"}[st]||"프로팀"}
+const estSalary=(s,fan)=>{const v=Object.values(s),a=v.reduce((x,y)=>x+y,0)/v.length;return r1(clamp((a-50)*.6+fan*.05,.5,25))};
+function load(){
+  let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(!d||!d.s)return null;
+  if(!d.v||d.v<2){
+    const map={"초등학교":"초","중학교":"중","고등학교":"고","프로 2군":"2군","프로 1군":"1군"};
+    d.stage=map[d.stage]||d.stage||"초";d.month=Math.floor(((d.week||1)-1)/4)%12;
+    d.role=d.role||(d.pos==="투수"?"선발":"유격수");d.gDone=0;d.rec=newRec();d.pyear=d.grade?0:1;d.mvp=0;d.cup=0;
+    if(d.team==="야구부")d.team=teamName(d.stage);delete d.week;
+  }
+  if(!d.v||d.v<4){
+    const ag={"초":7,"중":13,"고":16}[d.stage];
+    d.age=d.age||(ag!=null?ag+d.grade:19+d.pyear);
+    d.year=d.year||2026;d.hist=d.hist||[];d.aw=d.aw||{};d.form=0;d.faNext=d.faNext||Math.max(8,d.pyear+1);d.money=d.money||0;
+    d.peak=d.peak||{...d.s};d.rookie=false;d.inj=d.inj||null;d.injuries=d.injuries||0;
+  }
+  if(d.v!==5){ // 연봉·학교·구종이 없던 저장
+    const pro=d.stage==="2군"||d.stage==="1군";
+    d.salary=d.salary||(pro?estSalary(d.s,d.fan):0);d.contract=d.contract||0;
+    d.school=d.school||{n:pro?"":d.team,t:null};d.pitches=d.pitches||[];d.queue=d.queue||[];d.tpows=d.tpows||{};
+    d.lvSeen=d.lvSeen||0;d.trades=d.trades||[];d.v=5;
+  }
+  return d;
+}
+function loadHall(){try{return JSON.parse(localStorage.getItem(HKEY))||[]}catch(e){return []}}
+function drawHall(){
+  const h=loadHall();$("hall").classList.toggle("hide",!h.length);
+  $("hall-list").innerHTML=h.map(x=>`<li><span>${x.legend?"👑 ":""}${esc(x.nick?`'${x.nick}' `:"")}${esc(x.nm)}</span><small>${esc(x.team)} · ${x.legend?`${x.no}번 영구결번`:"은퇴"}</small></li>`).join("");
+}
+
+// ---------- 화면 이동 ----------
+function show(id){
+  for(const s of document.querySelectorAll("section"))s.classList.toggle("hide",s.id!==id);
+  document.body.classList.toggle("start",id==="s-start");
+  $("b-back").classList.toggle("hide",!["s-new","s-kbo","s-day"].includes(id));
+  $("setbox").classList.add("hide");
+  window.scrollTo(0,0);
+}
+function goHome(){$("b-cont").classList.toggle("hide",!load());drawHall();show("s-start")}
+$("b-back").addEventListener("click",goHome);
+
+// ---------- 팀 소개 ----------
+function showTeam(t,title,extra,next){
+  const T=TI[t],p=(P.tpows&&P.tpows[t])||3;
+  $("tm-card").style.setProperty("--tc",T.c);$("tm-title").textContent=title;$("tm-logo").textContent=t;
+  $("tm-name").textContent=T.f;$("tm-where").textContent=`📍 ${T.city} · 🏟️ ${T.park}`;$("tm-desc").textContent=T.d;
+  $("tm-pow").textContent=`올해 팀 전력 ${"★".repeat(p)}${"☆".repeat(5-p)}`;$("tm-extra").textContent=extra||"";
+  teamNext=next;show("s-team");
+}
+$("tm-go").addEventListener("click",()=>{const n=teamNext;teamNext=null;if(n)n()});
+function rollTpows(){P.tpows={};for(const t of TEAMS)P.tpows[t]=rnd(1,5)}
+
+// ---------- 구종과 레벨 ----------
+function unlockPitches(){
+  if(P.pos!=="투수")return [];
+  const L=lv(),got=[];
+  for(const p of PITCH)if(p.lv<=L&&!P.pitches.includes(p.n)){P.pitches.push(p.n);got.push(p.n)}
+  return got;
+}
+function lvNews(){
+  let m="";const L=lv();
+  if(L>P.lvSeen){if(P.lvSeen)m+=` ⬆️ 레벨 업! Lv.${L}`;P.lvSeen=L}
+  const np=unlockPitches();if(np.length)m+=` 🎉 새 구종 장착: ${np.join(", ")}!`;
+  return m;
+}
+
+// ---------- 새 선수 만들기 ----------
+const START=15,RANGE=5;
+function drawRoles(){
+  $("roles").className=pos==="야수"?"grid4":"grid3";
+  $("roles").innerHTML=ROLES[pos].map(r=>`<button class="pick" data-role="${r}" aria-pressed="${r===role}">${r}</button>`).join("");
+}
+let elemR="서울",elemN="서울 가동초",scR="서울";
+function drawElem(){
+  $("home").innerHTML=REGIONS.map(r=>`<button class="chip rg" data-rg="${r}" aria-pressed="${r===elemR}">${r}</button>`).join("");
+  const ht=HOME_TEAM[elemR]||[];
+  $("home-team").textContent=ht.length?`연고 팀: ${ht.map(t=>TI[t].f).join(", ")}`:"가까운 연고 팀이 없어요";
+  if(!SCH.some(x=>x.s==="초"&&x.r===elemR&&x.n===elemN)){const f=SCH.filter(x=>x.s==="초"&&x.r===elemR).sort((a,b)=>b.k-a.k)[0];elemN=f?f.n:null}
+  schoolPicker($("elem"),"초",elemR,elemN,true);
+  if(!elemN)$("elem").innerHTML=`<p class="note">이 지역에는 등록된 초등학교 야구부가 없어요. 다른 지역을 골라 주세요.</p>`;
+  const x=schByName(elemN);$("elem-sel").textContent=x?`→ ${x.n} (${TRAITS[x.t].n})`:"";
+}
+$("home").addEventListener("click",e=>{const r=e.target.closest("[data-rg]");if(r){elemR=r.dataset.rg;drawElem()}});
+function rollBase(){base={};for(const k of STATS[pos])base[k]=START;bonus=0;role=ROLES[pos][pos==="야수"?4:0];drawRoles();drawAlloc();drawElem()}
+function drawAlloc(){
+  $("pts").textContent=bonus?"남은 포인트: "+bonus:"올리고 싶은 능력치는 +, 덜 중요한 건 −";
+  $("alloc").innerHTML=STATS[pos].map(k=>`<div class="stat"><b>${k}</b>
+    <div class="pm"><button data-k="${k}" data-d="-1" aria-label="${k} 내리기">−</button><button data-k="${k}" data-d="1" aria-label="${k} 올리기">+</button></div>
+    <span class="n">${base[k]}</span></div>`).join("");
+}
+$("roles").addEventListener("click",e=>{const b=e.target.closest("[data-role]");if(!b)return;role=b.dataset.role;drawRoles()});
+$("elem").addEventListener("click",e=>{
+  const r=e.target.closest("[data-rg]");if(r){elemR=r.dataset.rg;drawElem();return}
+  const b=e.target.closest("[data-sn]");if(b){elemN=b.dataset.sn;drawElem()}
+});
+$("alloc").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const k=b.dataset.k,d=+b.dataset.d;
+  if(d>0&&bonus>0&&base[k]<START+RANGE){base[k]++;bonus--}
+  if(d<0&&base[k]>START-RANGE){base[k]--;bonus++}
+  drawAlloc();
+});
+for(const b of document.querySelectorAll("[data-pos]"))b.addEventListener("click",()=>{
+  pos=b.dataset.pos;for(const x of document.querySelectorAll("[data-pos]"))x.setAttribute("aria-pressed",x===b);rollBase();
+});
+function blank(o){
+  P={v:5,hp:100,month:0,gDone:0,rec:newRec(),mvp:0,cup:0,year:2026,hist:[],aw:{},form:0,money:0,rookie:false,inj:null,injuries:0,
+    salary:0,contract:0,school:null,pitches:[],queue:[],tpows:{},lvSeen:0,trades:[],nat:null,natHist:[],natCnt:0,...o,peak:{...o.s}};
+  rollTpows();unlockPitches();P.lvSeen=lv();
+}
+$("b-make").addEventListener("click",()=>{
+  const nm=$("nm").value.trim();
+  if(!nm){$("nm").focus();$("nm").placeholder="이름을 써 주세요!";return}
+  if(bonus>0){$("pts").textContent=`포인트 ${bonus}점이 남았어요! 다 써 주세요.`;return}
+  let no=parseInt($("no").value,10);if(!(no>=1&&no<=99))no=7;
+  const s={};for(const k of STATS[pos])s[k]=base[k];
+  const E=schByName(elemN);
+  if(!E){$("elem-sel").textContent="← 학교를 골라 주세요!";return}
+  const sn=E.n;
+  blank({nm,no,pos,role,s,fan:0,grade:3,stage:"초",team:sn,school:{n:sn,t:E.t,r:E.r},home:elemR,pyear:0,age:10,faNext:8});
+  save();startMonth(`${role} ${nm}(10살), ${sn}에 들어왔어요! 레전드를 향해 출발! ⚾`);
+});
+
+// ---------- KBO 선수 고르기 ----------
+function drawKbo(){
+  $("klist").innerHTML=KBO.map((p,i)=>p.p!==kt?"":`<button class="pcard" data-i="${i}">
+    <div class="t"><span class="nm">${esc(p.n)}</span><small>${esc(p.t)} · ${esc(p.r)} · ${p.no}번 · ${2026-p.b}살</small></div>
+    <div class="chips">${STATS[p.p].map((k,j)=>`<span class="chip">${k} ${p.s[j]}</span>`).join("")}</div></button>`).join("");
+}
+for(const b of document.querySelectorAll("[data-kt]"))b.addEventListener("click",()=>{
+  kt=b.dataset.kt;for(const x of document.querySelectorAll("[data-kt]"))x.setAttribute("aria-pressed",x===b);drawKbo();
+});
+$("klist").addEventListener("click",e=>{
+  const b=e.target.closest(".pcard");if(!b)return;const k=KBO[+b.dataset.i];
+  const s={};STATS[k.p].forEach((n,j)=>s[n]=k.s[j]);
+  const age=2026-k.b,py=Math.max(1,age-19);
+  blank({nm:k.n,no:k.no,pos:k.p,role:k.r,s,fan:60,grade:0,stage:"1군",team:k.t,pyear:py,age,faNext:py<8?8:py+rnd(1,4),rookie:true,salary:estSalary(s,60)});
+  const nm=checkNat();save();
+  showTeam(k.t,`${k.n} 선수로 시작!`,`연봉 ${won(P.salary)}`,()=>startMonth(`${k.n} 선수(${age}살)로 시작! ${TI[k.t].f}를 우승시켜 봐요! 🏆${nm}`));
+});
+
+// ---------- 학교 고르기 (중학교, 고등학교) ----------
+let scSel=null;
+function showSchool(){
+  const st=P.stage,prev=P.school&&P.school.r||"서울";
+  scR=REGIONS.includes(prev)?prev:"서울";
+  const top=SCH.filter(x=>x.s===st&&x.r===scR).sort((a,b)=>b.w-a.w||b.k-a.k)[0];scSel=top?top.n:null;
+  $("sc-title").textContent=st==="중"?"🎒 어느 중학교에 갈까?":"🎒 어느 고등학교에 갈까?";
+  drawSchool();show("s-school");
+}
+function drawSchool(){
+  schoolPicker($("sc-list"),P.stage,scR,scSel);
+  const x=schByName(scSel);
+  $("sc-note").innerHTML=x?`고른 학교: <b>${esc(x.n)}</b> · ${TRAITS[x.t].n} (${TRAITS[x.t].d})`:"지역을 누르고 학교를 골라 주세요";
+  $("sc-go").disabled=!x||x.s!==P.stage;
+}
+$("sc-list").addEventListener("click",e=>{
+  const r=e.target.closest("[data-rg]");if(r){scR=r.dataset.rg;drawSchool();return}
+  const b=e.target.closest("[data-sn]");if(b){scSel=b.dataset.sn;drawSchool()}
+});
+$("sc-go").addEventListener("click",()=>{
+  const x=schByName(scSel);if(!x)return;
+  P.school={n:x.n,t:x.t,r:x.r};P.team=x.n;save();
+  nextStep(`🎒 ${x.n}에 입학! (${TRAITS[x.t].n})${x.stars?` · 선배: ${x.stars.split(",")[0].replace(/\(.*\)/,"").trim()}`:""}`);
+});
+
+// ---------- 부상 ----------
+const INJ={
+ light:{name:"타박상·근육통",min:1,max:2,perm:0},
+ big:{name:"인대 부상",min:3,max:5,perm:.3},
+ surgery:{name:"수술이 필요한 부상",min:6,max:9,perm:.5}};
+function randomInjury(){
+  const pit=P.pos==="투수",r=Math.random();
+  const k=r<.6?"light":r<(pit?.85:.8)?"big":"surgery";
+  const I=INJ[k],left=rnd(I.min,I.max);
+  let perm="";
+  if(chance(I.perm)){const ks=Object.keys(P.s),st=ks[rnd(0,ks.length-1)],d=rnd(2,3);P.s[st]=Math.max(10,P.s[st]-d);perm=`${st} -${d} (영구)`}
+  P.inj={name:I.name,left,perm,big:k!=="light"};P.injuries++;
+  if(isPro()&&k!=="light"){const d=fanAdd(-2);if(d)P.inj.perm=(perm?perm+" · ":"")+`오래 못 나와서 인지도 ${fs(d)}`}
+  return P.inj;
+}
+// 학생 때는 인지도 50까지 (프로가 되어야 전국 스타!)
+function fanAdd(n){const b=P.fan,cap=isPro()?100:Math.max(50,b);P.fan=clamp(P.fan+Math.round(n),0,n>0?cap:100);return P.fan-b}
+const fs=n=>n>0?`+${n}`:`${n}`;
+const fm=d=>d?` (인지도 ${fs(d)})`:"";
+function injuryChance(hp=P.hp,played=P.gDone>0){let p=.015+Math.max(0,P.age-30)*.005;if(hp<40)p+=.03;if(played)p+=.01;return clamp(p,0,.2)}
+// 부상 위험도와 추천: 이번 달 끝에 다칠 확률을 행동별로 미리 보여줘요
+function riskInfo(){
+  if(P.inj)return {lv:"🩹",cls:"lo",txt:"치료 중이에요. 재활하기를 하면 한 달 빨리 나아요."};
+  const g=gamesThisMonth()>0,mh=maxHp();
+  const now=injuryChance(P.hp,g),tr=injuryChance(P.hp-20,g),rs=injuryChance(Math.min(mh,P.hp+35+(trait()==="care"?10:0)),g),fsv=injuryChance(P.hp-10,g);
+  const lv=now<.03?["낮음","hi"]:now<.05?["보통","mid"]:now<.08?["높음","lo"]:["매우 높음","lo"];
+  let tip;
+  if(P.hp<40)tip=`체력이 40보다 낮아서 위험해요! 이번 달은 😴 쉬기 추천 (쉬면 ${pc(rs)})`;
+  else if(P.hp-20<40)tip=`훈련하면 체력이 40 아래로 떨어져 ${pc(tr)}로 올라가요. 😴 쉬기나 🤝 팬 서비스(${pc(fsv)}) 추천`;
+  else if(P.age>=33)tip=`나이가 있어서 원래 위험이 커요. 체력을 60 이상으로 지키고, 다이빙 캐치는 조심!`;
+  else tip=`괜찮아요! 💪 마음껏 훈련해요 (훈련해도 ${pc(tr)})`;
+  if(g&&P.hp>=40)tip+=" · 경기 있는 달은 +1%";
+  return {lv:`${lv[0]} ${pc(now)}`,cls:lv[1],txt:tip};
+}
+
+// ---------- 한 달 화면 ----------
+const gamesThisMonth=()=>STG[P.stage].games[P.month]||0;
+const gamesLeft=()=>P.inj?0:gamesThisMonth()-P.gDone;
+const avgStr=(h,ab)=>ab?(h/ab).toFixed(3).replace(/^0/,""):".000";
+const eraStr=(er,ip)=>ip?(er*9/ip).toFixed(2):"0.00";
+function recHTML(r){
+  const cells=P.pos==="야수"?[["경기",r.g],["타율",avgStr(r.h,r.ab)],["안타",r.h],["홈런",r.hr],["타점",r.rbi],["볼넷",r.bb]]
+    :[["경기",r.g],["평균자책",eraStr(r.er,r.ip)],["삼진",r.k],["승",r.w],["패",r.l],["세이브",r.sv]];
+  return cells.map(([a,b])=>`<div><b>${b}</b><small>${a}</small></div>`).join("");
+}
+function career(){const c=newRec();for(const h of P.hist)if(h.sc==="1군")for(const k in c)c[k]+=h.r[k]||0;return c}
+function legendRows(){
+  const c=career(),pit=P.pos==="투수",mk=pit?(P.role==="마무리"?"sv":"w"):"hr";
+  return [["MVP",P.mvp,LEG.mvp],["우승",P.cup,LEG.cup],[{hr:"통산 홈런",w:"통산 승리",sv:"통산 세이브"}[mk],c[mk],LEG[mk]],["인지도",P.fan,LEG.fan]];
+}
+const isLegend=()=>legendRows().every(([,v,g])=>v>=g);
+function legendHTML(){return legendRows().map(([n,v,g])=>`<div class="stat"><b>${n}</b><div class="bar gold"><i style="width:${clamp(v/g*100,0,100)}%"></i></div><span class="n">${v>=g?"✅":`${v}/${g}`}</span></div>`).join("")}
+function drawTab(changed){
+  for(const b of document.querySelectorAll("[data-tab]")){
+    const t=b.dataset.tab;b.classList.toggle("hide",(t==="pitch"&&P.pos!=="투수")||(t==="legend"&&!isPro()));
+    b.setAttribute("aria-selected",t===tab);
+  }
+  if((tab==="pitch"&&P.pos!=="투수")||(tab==="legend"&&!isPro()))tab="stat";
+  let h="";
+  if(tab==="stat"){
+    h=Object.entries(P.s).map(([k,v])=>`<div class="stat"><b>${k}</b><div class="bar"><i style="width:${v}%"></i></div><span class="n${changed&&changed.includes(k)?" pop":""}">${v}</span></div>`).join("");
+    const t=trait();if(t){const x=schByName(P.school.n);h+=`<p class="note">🏫 ${esc(P.school.n)}: ${TRAITS[t].n} · ${TRAITS[t].d}${x&&x.stars?`<br>⭐ 선배: ${esc(x.stars.split(",").slice(0,3).join(","))}`:""}</p>`}
+  }else if(tab==="season")h=`<div class="recs">${recHTML(P.rec)}</div>`;
+  else if(tab==="pitch")h=PITCH.map(p=>`<div class="prow"><span><b>${P.pitches.includes(p.n)?"✅":"🔒"} ${p.n}</b> <small>${p.d}</small></span><small>${P.pitches.includes(p.n)?p.st.join("+"):`Lv.${p.lv}에 장착`}</small></div>`).join("");
+  else h=legendHTML()+`<p class="note">네 가지를 모두 채우고 은퇴하면 레전드! 👑</p>`;
+  $("tabbody").innerHTML=h;
+  for(const b of document.querySelectorAll("[data-tab]"))b.setAttribute("aria-selected",b.dataset.tab===tab);
+}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;tab=b.dataset.tab;drawTab()});
+function drawDay(changed){
+  if(changed)tab="stat";
+  $("d-no").textContent=P.no;$("d-nm").textContent=`${P.nm} (${P.role})`;$("d-lv").textContent=`Lv.${lv()}`;
+  $("d-when").textContent=`${P.year}년 ${MONTHS[P.month]} · ${P.age}살 · ${STG[P.stage].name} ${P.grade?P.grade+"학년":P.pyear+"년차"}${P.home?` · 📍${P.home}`:""}`;
+  if(isPro()){const T=TI[P.team],p=P.tpows[P.team]||3;
+    $("d-team").innerHTML=`<span class="badge" style="--tc:${T.c}">${esc(T.f)}</span>${isHomeTeam(P.team)?" 🏠":""} ${"★".repeat(p)} · 연봉 ${won(P.salary)}${P.contract>0?` (FA ${P.contract}년 남음)`:""}`}
+  else $("d-team").innerHTML=`<span class="badge">${esc(P.school?P.school.n:P.team)}</span>${trait()?` ${TRAITS[trait()].n}`:""}`;
+  const mh=maxHp();P.hp=Math.min(P.hp,mh);
+  $("hp").textContent=mh<100?`${P.hp}/${mh}`:P.hp;$("hpbar").firstElementChild.style.width=P.hp+"%";$("hpbar").classList.toggle("low",P.hp<30);
+  $("fan").textContent=P.fan;$("fanbar").style.width=P.fan+"%";
+  const left=gamesLeft(),all=gamesThisMonth();
+  const ri=riskInfo();$("risk").innerHTML=`🩺 부상 위험 <b class="pct ${ri.cls}">${ri.lv}</b>${esc(ri.txt)}`;
+  const sp=setupPost();if(sp)$("log").textContent+=sp;
+  const ne=natOn()?natEv():null,pe=!ne&&left<=0&&postOn()?postRound():null;
+  $("sched").innerHTML=ne?`<span>🇰🇷 ${ne.n}</span><em>${ne.stages[P.nat.i]}</em>`
+    :pe?`<span>🏆 ${pe.n} vs ${P.post.opp}</span><em>${P.post.w}승 ${P.post.l}패</em>`:P.inj?`<span>🩹 ${P.inj.name}</span><em class="hurt">치료 중 · ${P.inj.left}개월 남음</em>`
+    :all?`<span>${MONTHS[P.month]} 경기 일정</span><em>${P.gDone} / ${all} 경기</em>`:`<span>${MONTHS[P.month]}</span><em>${P.month>=9?"❄️ 겨울 훈련 기간":"경기 없는 달"}</em>`;
+  $("a-game").disabled=!ne&&!pe&&left<=0;
+  $("a-game").innerHTML=ne?`<span class="ic">🇰🇷</span>국가대표 경기<span>${ne.stages[P.nat.i]}</span>`
+    :pe?`<span class="ic">🏆</span>포스트시즌<span>${pe.n} ${P.post.w}승 ${P.post.l}패</span>`
+    :`<span class="ic">⚾</span>경기하기<span>${P.inj?"부상 중":left>0?`남은 경기 ${left}`:"경기 없음"}</span>`;
+  const canAuto=!$("a-game").disabled&&!P.inj,tn=k=>TAC[k].o.find(o=>o.k===tacOf(k)).l;
+  $("a-auto").classList.toggle("hide",!canAuto);
+  $("a-auto").innerHTML=`🤖 ${ne?"국가대표 경기 모두 자동":pe?"포스트시즌 경기 모두 자동":left>1?`이번 달 경기 ${left}개 모두 자동`:"이번 달 경기 자동으로 하기"}<small>작전: ${P.pos==="투수"?tn("pit"):`${tn("bat")} 타격 · ${tn("def")} 수비`} (경기 화면에서 바꿀 수 있어요)</small>`;
+  $("a-train").disabled=!!P.inj;
+  $("a-rest").innerHTML=P.inj?'<span class="ic">🩹</span>재활하기<span>회복 +1개월</span>':'<span class="ic">😴</span>쉬기<span>한 달 · 체력 +35</span>';
+  $("acts").classList.remove("hide");$("trainbox").classList.add("hide");
+  $("b-retire").classList.toggle("hide",!isPro());$("retirebox").classList.add("hide");
+  drawTab(changed);
+}
+function startMonth(msg){
+  if(!msg){const l=gamesLeft();msg=natOn()?`🇰🇷 ${natEv().n} 국가대표 경기가 있어요!`:P.inj?"🩹 치료 중이에요. 재활하기로 빨리 나아요!":l?`${MONTHS[P.month]}에는 경기가 ${l}개 있어요! 먼저 경기를 해요 ⚾`:`${MONTHS[P.month]}에는 무엇을 할까요?`}
+  $("log").textContent=msg;drawDay();show("s-day");
+}
+function needGames(){if(natOn()){$("log").textContent="🇰🇷 국가대표 경기부터 해요! 대한민국 화이팅!";return true}
+  if(postOn()){$("log").textContent="🏆 포스트시즌 경기부터 해요! 가을야구 화이팅!";return true}if(gamesLeft()>0){$("log").textContent=`이번 달 경기가 ${gamesLeft()}개 남았어요! 경기를 먼저 해요 ⚾`;return true}return false}
+$("a-train").addEventListener("click",()=>{
+  if(P.inj){$("log").textContent="다쳐서 훈련을 못 해요. 재활하기를 눌러요 🩹";return}
+  if(needGames())return;
+  if(P.hp<20){$("log").textContent="체력이 너무 없어요! 다치면 안 되니까 먼저 쉬어요 😵";return}
+  const t=trait(),ts=t?traitStats(t):[];
+  $("tlist").innerHTML=STATS[P.pos].map(k=>`<button data-t="${k}">${TRAIN[k]}${ts.includes(k)?" ⭐":""}<small style="display:block;font-weight:400;font-size:12px">${k} ${P.s[k]}</small></button>`).join("");
+  $("acts").classList.add("hide");$("trainbox").classList.remove("hide");
+});
+$("t-cancel").addEventListener("click",()=>{$("trainbox").classList.add("hide");$("acts").classList.remove("hide")});
+$("tlist").addEventListener("click",e=>{
+  const b=e.target.closest("[data-t]");if(!b)return;const k=b.dataset.t,v=P.s[k];
+  let up=v<30?rnd(1,3):v<50?rnd(1,2):v<70?rnd(0,2):v<85?(chance(.5)?1:0):v<95?(chance(.2)?1:0):(chance(.05)?1:0);
+  if(P.hp<40)up=Math.max(0,up-1);
+  if(P.age>=36)up=Math.max(0,up-1);
+  let extra="";const t=trait();
+  if(t&&traitStats(t).includes(k)&&chance(t==="skill"?.25:.4)){up++;extra=" (학교 특훈 보너스!)"}
+  P.s[k]=Math.min(100,v+up);P.hp=Math.max(0,P.hp-20);
+  endMonth(up?`${TRAIN[k]} 한 달 완료! ${k} +${up}${extra} 🎉`:`${TRAIN[k]}… 이번 달은 잘 안 됐어요.`,[k]);
+});
+$("a-rest").addEventListener("click",()=>{
+  if(P.inj){P.hp=Math.min(maxHp(),P.hp+20);P.inj.left=Math.max(0,P.inj.left-1);endMonth("🩹 재활 열심히! 회복이 한 달 빨라졌어요");return}
+  if(needGames())return;
+  const before=P.hp;P.hp=Math.min(maxHp(),P.hp+35+(trait()==="care"?10:0));endMonth(P.hp>before?`한 달 푹 쉬었어요. 체력 +${P.hp-before} 😴`:"한 달 푹 쉬었어요. 체력은 이미 가득! 😴");
+});
+$("a-fan").addEventListener("click",()=>{
+  if(needGames())return;
+  if(P.hp<10){$("log").textContent="너무 피곤해요. 먼저 쉬어요 😵";return}
+  const ev=isPro()?["사인회","방송 출연","유튜브 촬영","어린이 야구 교실","SNS 라이브"]:["동네 야구 교실","학교 신문 인터뷰","응원 영상 찍기"];
+  let up=isPro()?rnd(3,6):rnd(1,3);if(trait()==="star")up=Math.round(up*1.5);
+  P.fan=clamp(P.fan+up,0,100);P.hp=Math.max(0,P.hp-10);
+  endMonth(`🤝 ${ev[rnd(0,ev.length-1)]}! 인지도 +${up}`);
+});
+function endMonth(msg,changed){
+  let tradeTo=null,old=P.team;
+  if(isPro()&&gamesThisMonth()&&P.form<=-4&&P.month<11&&chance(.35)){ // 계속 부진하면 갑자기 트레이드
+    tradeTo=TEAMS.filter(t=>t!==old)[rnd(0,8)];P.team=tradeTo;P.form=0;const d=fanAdd(-3);P.trades.push(`${P.year} ${old}→${tradeTo}`);
+    msg=`📢 갑자기 트레이드! ${old}에서 ${tradeTo}(으)로 이적했어요 (인지도 ${fs(d)}). `+msg;
+  }
+  if(P.inj){P.inj.left--;if(P.inj.left<=0){msg+=` 🎉 ${P.inj.name} 회복! 다시 뛸 수 있어요`;if(P.inj.big&&isPro())msg+=` 💪 부상을 이겨낸 복귀에 팬들이 감동했어요 (인지도 ${fs(fanAdd(3))})`;P.inj=null}}
+  else if(chance(injuryChance())){const i=randomInjury();msg+=` 🩹 다쳤어요! ${i.name} · ${i.left}개월${i.perm?` · 😢 ${i.perm}`:""}`}
+  msg+=lvNews();
+  if(P.stage==="1군"&&P.month===7){msg+=setupPost();msg+=autoFinishPost()}
+  P.month++;P.gDone=0;P.hp=Math.min(maxHp(),P.hp+10);
+  if(P.month>=12){endSeason();return}
+  msg+=checkNat();
+  save();
+  const fin=msg+(gamesLeft()?` · ${MONTHS[P.month]} 경기 ${gamesLeft()}개!`:"");
+  if(tradeTo){showTeam(tradeTo,"📢 트레이드!",`${old}에서 이적했어요. 새 팀에서 다시 시작!`,()=>{startMonth(fin)});return}
+  $("log").textContent=fin;drawDay(changed);
+}
+
+// ---------- 미니 야구장: 선수와 공 움직이기 ----------
+const BASE=[[150,160],[204,112],[150,64],[96,112]];
+const FP={P:[150,108],C:[150,175],"1B":[212,103],"2B":[180,80],SS:[120,80],"3B":[88,103],LF:[72,46],CF:[150,28],RF:[228,46]};
+const RMAP={"포수":"C","1루수":"1B","2루수":"2B","3루수":"3B","유격수":"SS","좌익수":"LF","중견수":"CF","우익수":"RF"};
+const ball=$("ball"),fxT=$("fx"),actors=$("actors");
+let A={},E={};
+const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+const myF=()=>P.pos==="투수"?"P":(RMAP[P.role]||"SS");
+const myColor=()=>G&&G.nat?"#1d4ed8":isPro()?TI[P.team].c:"#2560c9";
+const oppColor=()=>TI[G.opp]?TI[G.opp].c:COUNTRY[G.opp]||"#7b8494";
+function actor(id,x,y,c,me){
+  A[id]=[x,y];
+  return `<g id="a-${id}" style="transform:translate(${x}px,${y}px)"><ellipse cx="0" cy="0.6" rx="4.2" ry="1.5" fill="rgba(0,0,0,.35)"/>`+
+   `<rect x="-3" y="-8.2" width="6" height="8" rx="2.4" fill="${c}" stroke="#fff" stroke-width=".6"/><circle cx="0" cy="-10.8" r="2.7" fill="#f2cda8"/>`+
+   `<path d="M-2.9 -11.3 a2.9 2.9 0 0 1 5.8 0 z" fill="${c}"/>`+
+   (me?`<circle cx="0" cy="-5.5" r="8" fill="none" stroke="#f2cf3b" stroke-width="1.3"/><text y="-17" text-anchor="middle" font-size="7" font-weight="900" fill="#f2cf3b">나</text>`:"")+`</g>`;
+}
+function setupField(s){
+  A={};E={};
+  const offMine=s.k==="bat",defC=offMine?oppColor():myColor(),offC=offMine?myColor():oppColor();
+  let h="";
+  for(const [id,p] of Object.entries(FP))h+=actor(id,p[0],p[1],defC,!offMine&&id===myF());
+  (s.b||[0,0,0]).forEach((on,i)=>{if(on)h+=actor("r"+(i+1),BASE[i+1][0],BASE[i+1][1]-2,offC,false)});
+  h+=actor("bat",141,163,offC,offMine);
+  actors.innerHTML=h;
+  for(const id in A)E[id]=$("a-"+id);
+  ball.getAnimations().forEach(a=>a.cancel());ball.style.transform="translate(150px,104px)";
+  fxT.getAnimations().forEach(a=>a.cancel());fxT.style.opacity=0;
+}
+const D=ms=>ms*SET.sp;
+function move(id,pts,dur){
+  const el=E[id];if(!el)return Promise.resolve();
+  if(!Array.isArray(pts[0]))pts=[pts];
+  const kf=[A[id],...pts].map(p=>({transform:`translate(${p[0]}px,${p[1]}px)`}));
+  A[id]=pts[pts.length-1];el.style.transform=kf[kf.length-1].transform;
+  if(calm)return Promise.resolve();
+  return el.animate(kf,{duration:D(dur),easing:"ease-in-out"}).finished.catch(()=>{});
+}
+function fade(id){const el=E[id];if(!el)return;if(calm){el.style.opacity=0;return}el.animate([{opacity:1},{opacity:0}],{duration:D(300),fill:"forwards"})}
+function fly(pts,dur){
+  const kf=pts.map(([x,y,s])=>({transform:`translate(${x}px,${y}px) scale(${s||1})`}));
+  ball.style.transform=kf[kf.length-1].transform;
+  if(calm)return Promise.resolve();
+  return ball.animate(kf,{duration:D(dur),easing:"ease-out"}).finished.catch(()=>{});
+}
+function flash(t,color){
+  fxT.textContent=t;fxT.style.fill=color||"#fff";
+  if(calm){fxT.style.opacity=1;return new Promise(r=>setTimeout(r,450))}
+  return fxT.animate([{opacity:0,transform:"scale(.4)"},{opacity:1,transform:"scale(1.15)",offset:.25},{opacity:1,transform:"scale(1)",offset:.75},{opacity:0,transform:"scale(1)"}],{duration:D(1000),fill:"forwards"}).finished.catch(()=>{});
+}
+function runBase(id,from,to){ // 주자가 베이스를 돌아요
+  const pts=[];for(let b=from+1;b<=to;b++){const q=BASE[b%4];pts.push([q[0],q[1]-2])}
+  if(!pts.length)return Promise.resolve();
+  return move(id,pts,330*(to-from)).then(()=>{if(to>=4)fade(id)});
+}
+function nearest(T,ids){let best=ids[0],bd=1e9;for(const id of ids){const p=FP[id],d=(p[0]-T[0])**2+(p[1]-T[1])**2;if(d<bd){bd=d;best=id}}return best}
+// 주자 진루 계산: 애니메이션과 점수가 똑같이 맞아요
+function advance(b,kind){
+  const mv=[],occ=[0,b[0],b[1],b[2]],add=(id,f,t)=>mv.push({id,from:f,to:Math.min(t,4)});
+  if(kind==="single"){for(let i=3;i>=1;i--)if(occ[i])add("r"+i,i,i===2?4:i+1);add("bat",0,1)}
+  else if(kind==="double"){for(let i=3;i>=1;i--)if(occ[i])add("r"+i,i,i+2);add("bat",0,2)}
+  else if(kind==="hr"){for(let i=3;i>=1;i--)if(occ[i])add("r"+i,i,4);add("bat",0,4)}
+  else if(kind==="bb"){if(occ[1]){if(occ[2]){if(occ[3])add("r3",3,4);add("r2",2,3)}add("r1",1,2)}add("bat",0,1)}
+  else if(kind==="sac"||kind==="buntHit"){for(let i=3;i>=1;i--)if(occ[i])add("r"+i,i,i+1);if(kind==="buntHit")add("bat",0,1)}
+  else if(kind==="err1"){for(let i=3;i>=1;i--)if(occ[i])add("r"+i,i,i+1);add("bat",0,1)} // 내야 실책: 모두 한 베이스씩
+  else if(kind==="err2"){for(let i=3;i>=1;i--)if(occ[i])add("r"+i,i,i+2);add("bat",0,2)} // 외야로 빠짐: 두 베이스씩
+  return {mv,runs:mv.filter(m=>m.to>=4).length};
+}
+const bag=i=>[BASE[i%4][0],BASE[i%4][1]-2];
+const arc=(a,b,s)=>[[a[0],a[1],1],[(a[0]+b[0])/2,(a[1]+b[1])/2,s],[b[0],b[1],1]]; // 화면 위로 안 올라가고 크기로 높이 표현
+function runOut(o,minMs){ // 베이스 바로 앞에서 공이 먼저 도착해 아웃되는 주자
+  const pts=[];for(let b=o.from+1;b<o.to;b++)pts.push(bag(b));
+  pts.push(lerp(bag(o.to-1),bag(o.to),.8));
+  return move(o.id,pts,Math.max(330*(o.to-o.from),minMs||0)).then(()=>fade(o.id));
+}
+// 내 수비: 내야는 땅볼 → 1루나 2루로 송구, 외야는 뜬공 잡기 또는 안타를 잡아 3루·홈으로 송구
+async function playDef(fx,H,runAll){
+  const f=myF(),p=FP[f],m=fx.mode,good=fx.good;
+  if(m.startsWith("in")){
+    const side=fx.j===0?(chance(.5)?-16:16):rnd(-5,5),q=lerp(p,H,.12);
+    const T=f==="C"?[150+rnd(-12,12),146]:[clamp(q[0]+side,10,290),q[1]+3];
+    await Promise.all([fly([H,T],460),move(f,T,fx.j===0?360:460),move("bat",lerp(BASE[0],BASE[1],.4),520)]);
+    if(m==="inErr"){ // 공이 글러브를 지나 외야로 굴러가요
+      const far=[clamp(T[0]+(T[0]-150)*.7,5,295),Math.max(10,T[1]-45)];
+      await Promise.all([fly([T,far],520),runAll()]);
+    }else if(m==="in2b"){ // 2루 포스 아웃: 2루수(또는 유격수)가 베이스를 밟아요
+      const cov=f==="SS"?"2B":"SS";
+      await move(cov,bag(2),280);
+      await Promise.all([fly([T,bag(2)],330),fx.out?runOut(fx.out):0,runAll()]);
+    }else{ // 1루 송구: 1루수가 베이스로 들어가요
+      await Promise.all([f==="1B"?0:move("1B",bag(1),280)]);
+      await Promise.all([f==="1B"?move("1B",bag(1),360):0,fly([T,bag(1)],360),fx.out?runOut(fx.out):0,runAll()]);
+    }
+  }else{
+    if(m==="ofCatch"||m==="ofMiss"){
+      const T=[clamp(p[0]+rnd(-16,16),8,292),clamp(p[1]+rnd(-6,12),8,170)];
+      await Promise.all([fly(arc(H,T,1.9),900),move(f,lerp(p,T,m==="ofMiss"?.7:1),fx.j===0?620:820),move("bat",lerp(BASE[0],BASE[1],.6),900)]);
+      if(m==="ofCatch")fade("bat");
+      else{const far=[clamp(T[0]+(T[0]-150)*.25,4,296),Math.max(4,T[1]-26)];await Promise.all([fly([T,far],420),runAll()])}
+    }else{ // ofThrow: 안타 → 앞으로 달려와 잡고 3루나 홈으로 송구
+      const T=lerp(p,H,.18),tb=fx.tgt,catcher=tb===4?"C":"3B";
+      await Promise.all([fly(arc(H,T,1.3),650),move(f,T,650),move(catcher,bag(tb),500),runAll(),fx.out?runOut(fx.out,1400):0,
+        new Promise(r=>setTimeout(r,calm?0:D(650))).then(()=>fly([T,bag(tb)],700))]);
+    }
+  }
+  await flash(fx.t,good?"#69db7c":"#ff8787");
+}
+async function play(fx){
+  const H=BASE[0],runAll=()=>Promise.all((fx.mv||[]).map(m=>runBase(m.id,m.from,m.to)));
+  try{
+    if(fx.k!=="def")await fly([[150,104],[150,170]],320);
+    switch(fx.k){
+    case "k":await flash(fx.t,fx.color||"#f2cf3b");break;
+    case "bb":await Promise.all([runAll(),flash(fx.t,fx.color||"#69db7c")]);break;
+    case "single":case "double":case "hr":{
+      const T=fx.k==="hr"?[rnd(60,240),-14]:fx.k==="double"?[chance(.5)?rnd(28,70):rnd(230,272),rnd(18,40)]:[rnd(70,230),rnd(38,66)];
+      const f=nearest(T,["LF","CF","RF","SS","2B"]);
+      await Promise.all([
+        fx.k==="hr"?fly([H,[(T[0]+150)/2,40,1.9],[T[0],T[1],.5]],1000):fly([H,T],650),
+        fx.k==="hr"?move(f,[A[f][0],A[f][1]-8],700):move(f,T,760),
+        runAll(),flash(fx.t,fx.color||"#69db7c")]);
+      if(fx.k!=="hr")await fly([T,BASE[2]],380);
+      break}
+    case "ground":{ // 내야 땅볼: 잡아서 1루로 (1루수는 베이스로 들어가요)
+      const f=["SS","2B","3B","1B"][rnd(0,3)],T=lerp(FP[f],H,.18);
+      await Promise.all([fly([H,T],420),move(f,T,420),move("bat",lerp(BASE[0],BASE[1],.45),700),f==="1B"?0:move("1B",bag(1),400)]);
+      await Promise.all([f==="1B"?move("1B",bag(1),300):0,fly([T,bag(1)],300),move("bat",lerp(BASE[0],BASE[1],.8),300)]);
+      fade("bat");await flash(fx.t,fx.color);break}
+    case "fly":{ // 뜬공: 높이는 공이 커졌다 작아지는 걸로 보여줘요
+      const f=["LF","CF","RF"][rnd(0,2)],T=[FP[f][0]+rnd(-14,14),FP[f][1]+rnd(-4,12)];
+      await Promise.all([fly(arc(H,T,1.9),900),move(f,T,800),move("bat",lerp(BASE[0],BASE[1],.6),900)]);
+      fade("bat");await flash(fx.t,fx.color);break}
+    case "sac":case "buntHit":case "buntOut":{
+      const T=[150+rnd(-28,28),140],f=T[0]<150?"3B":"P";
+      await Promise.all([fly([H,T],500),move(f,T,520),runAll(),fx.k==="buntHit"?0:move("bat",lerp(BASE[0],BASE[1],.7),700),move("1B",bag(1),400)]);
+      if(fx.k!=="buntHit"){await fly([T,bag(1)],300);fade("bat")}
+      await flash(fx.t,fx.color);break}
+    case "def":await playDef(fx,H,runAll);break;
+    default:await flash(fx.t,fx.color);
+    }
+  }catch(e){}
+}
+
+// ---------- 경기 ----------
+const SIT_BAT=[{t:"1회 무사, 주자 없음",b:[0,0,0]},{t:"3회 1사 1루",b:[1,0,0]},{t:"5회 2사 2루, 득점 기회!",b:[0,1,0]},{t:"6회 무사 1·2루 찬스!",b:[1,1,0]},
+{t:"7회 1사 1·3루 찬스!",b:[1,0,1]},{t:"8회 2사 만루, 큰 찬스!!",b:[1,1,1]},{t:"9회 2사 2루, 끝내기 기회!!",b:[0,1,0]}];
+const SIT_PIT=[{t:"1회 선두 타자",c:0,b:[0,0,0]},{t:"2회 무사 1루",c:0,b:[1,0,0]},{t:"4회 1사 2루",c:0,b:[0,1,0]},{t:"5회 1사 2·3루 위기!",c:1,b:[0,1,1]},
+{t:"7회 2사 만루 위기!!",c:1,b:[1,1,1]},{t:"9회 1점 차, 마지막 타자!",c:1,b:[0,1,0]}];
+function pickSits(list,n){const a=[...list],out=[];while(out.length<n&&a.length)out.push(a.splice(rnd(0,a.length-1),1)[0]);return out.sort((x,y)=>list.indexOf(x)-list.indexOf(y))}
+function oppName(){ // 학생 때 상대는 실제 학교 (초·중은 같은 지역 위주, 고교는 전국)
+  if(isPro())return TEAMS.filter(t=>t!==P.team)[rnd(0,8)];
+  const my=P.school&&P.school.n,r=P.school&&P.school.r;
+  let pool=SCH.filter(x=>x.s===P.stage&&x.n!==my);
+  if(P.stage!=="고"&&r&&chance(.7)){const near=pool.filter(x=>x.r===r);if(near.length)pool=near}
+  return pool[rnd(0,pool.length-1)].n;
+}
+const CH={
+ bat:[{l:"세게 치기 💥",st:["파워"],d:"홈런을 노려요"},{l:"맞히기 🎯",st:["컨택"],d:"안타를 노려요"},{l:"공 보기 👀",st:["컨택"],d:"볼넷을 노려요"},{l:"번트 🏃",st:["주루"],d:"주자를 보내요"}],
+};
+const isOF=()=>["LF","CF","RF"].includes(myF());
+// 수비 선택지: 내야수와 외야수가 하는 일이 달라요
+function defChoices(s){
+  const of=isOF(),[r1,r2]=s.b;
+  return [
+    {l:"다이빙 캐치 🤸",st:["수비"],d:of?"몸 날려 뜬공 잡기, 놓치면 장타":"몸 날려 땅볼 잡고 1루 송구"},
+    {l:"안전하게 잡기 🧤",st:["수비"],d:of?"뜬공을 확실하게 잡기":"앞으로 나와 잡고 1루 송구"},
+    {l:"빠르게 송구 🎯",st:["송구"],d:of?(r2?"안타를 잡아 홈으로! 주자 잡기":"안타를 잡아 3루로! 주자 잡기"):(r1?"2루로 던져 1루 주자 잡기":"재빨리 1루로 던지기")}];
+}
+const DEF_SITS=[{t:"4회 1사 1루, 타구가 날아온다!",b:[1,0,0]},{t:"6회 2사 2루, 타구가 날아온다!",b:[0,1,0]},{t:"8회 1사 1·3루 위기, 타구가 날아온다!",b:[1,0,1]}];
+const statVal=st=>Math.round(st.reduce((a,k)=>a+P.s[k],0)/st.length);
+function choicesFor(s){return s.k==="pit"?PITCH.filter(p=>P.pitches.includes(p.n)).map(p=>({l:p.n,st:p.st,d:p.d,p})):s.k==="def"?defChoices(s):CH[s.k]}
+// ---------- 선택지 확률 ----------
+const pc=x=>Math.round(x*100)+"%";
+function vFor(c){let v=statVal(c.st)+G.tired+(G.hot?8:0);if(c.p&&c.p.n===G.last)v-=8;return v}
+function odds(s,j,c){
+  const v=vFor(c),o=G.o;
+  if(s.k==="bat"){
+    if(j===0){const p=clamp(.18+(v-o)*.006,.05,.6),hr=clamp(.25+(v-o)*.012,.05,.8);return {p,hr,txt:`장타 ${pc(p)} · 홈런 ${pc(p*hr)}`}}
+    if(j===1){const p=clamp(.30+(v-o)*.006,.08,.7);return {p,txt:`안타 ${pc(p)} · 실패하면 땅볼`}}
+    if(j===2){const p=clamp(.30+(v-o)*.004,.1,.6);return {p,txt:`볼넷 ${pc(p)} · 실패하면 삼진`}}
+    const on=s.b.some(x=>x),p=on?clamp(.5+(v-o)*.006,.15,.9):clamp(.25+(v-o)*.008,.05,.7);
+    return {p,txt:on?`희생번트 ${pc(p)} · 주자 한 베이스씩`:`기습 번트 안타 ${pc(p)}`}}
+  if(s.k==="def"){const p=[clamp(.35+(v-o)*.008,.1,.8),clamp(.75+(v-o)*.005,.4,.97),clamp(.5+(v-o)*.008,.15,.85)][j];
+    return {p,txt:[`잡을 확률 ${pc(p)} · 다칠 위험 4%`,`잡을 확률 ${pc(p)} · 인지도는 안 올라요`,`아웃 ${pc(p)} · 인지도 UP`][j]}}
+  const pt=c.p;
+  if(pt.kn){const lo=clamp(.45+(v-o)*.002,.1,.92),hi=clamp(.85+(v-o)*.002,.1,.92);
+    return {p:(lo+hi)/2,lo,hi,kn:1,badge:`${Math.round(lo*100)}~${pc(hi)}`,txt:`아웃 ${Math.round(lo*100)}~${pc(hi)} 운에 맡겨요!`}}
+  const p=clamp(.44+(v-o)*.007+pt.b+(s.c?(P.s["위기관리"]+G.tired-o)*.006:0),.1,.92);
+  return {p,txt:`아웃 ${pc(p)} · 삼진 ${pc(p*pt.k)}${pt.n===G.last?" · 같은 공 -8":""}`};
+}
+// ---------- 국가대표 ----------
+const COUNTRY={"일본":"#0b1f5c","미국":"#b31942","대만":"#1f3d99","도미니카":"#002d62","쿠바":"#cf142b","호주":"#00843d","멕시코":"#006847","베네수엘라":"#a3001b","네덜란드":"#f36c21","중국":"#de2910"};
+const NAT=[
+ {k:"u12",n:"U-12 아시아 유소년 야구",m:5,st:"초",when:()=>true,need:()=>P.grade>=5&&avgStat()>=26,opp:24,stages:["예선","준결승","결승"],win:"U-12 우승",second:"U-12 준우승"},
+ {k:"u15",n:"U-15 아시아 야구 선수권",m:5,st:"중",when:()=>true,need:()=>P.grade>=2&&avgStat()>=36,opp:38,stages:["예선","준결승","결승"],win:"U-15 우승",second:"U-15 준우승"},
+ {k:"u18",n:"U-18 청소년 야구 월드컵",m:6,st:"고",when:()=>true,need:()=>P.grade>=2&&avgStat()+(P.school&&P.school.t==="star"?3:0)>=46,opp:52,stages:["오프닝 라운드","슈퍼 라운드","결승"],win:"U-18 우승",second:"U-18 준우승"},
+ {k:"wbc",n:"WBC 월드 베이스볼 클래식",m:0,st:"1군",when:y=>y%4===2,need:()=>natScore()>=74,opp:72,stages:["1라운드","8강","4강","결승"],win:"WBC 우승",second:"WBC 준우승"},
+ {k:"olym",n:"올림픽",m:4,st:"1군",when:y=>y%4===0,need:()=>natScore()>=74,opp:72,stages:["조별 예선","준결승","결승"],win:"올림픽 금메달",second:"올림픽 은메달"},
+ {k:"asian",n:"아시안게임",m:6,st:"1군",when:y=>y%4===2,need:()=>natScore()>=(P.age<=25?66:78),opp:66,stages:["조별 예선","슈퍼 라운드","결승"],win:"아시안게임 금메달",second:"아시안게임 은메달"},
+ {k:"p12",n:"프리미어12",m:8,st:"1군",when:y=>y%4===3,need:()=>natScore()>=70,opp:70,stages:["오프닝 라운드","슈퍼 라운드","결승"],win:"프리미어12 우승",second:"프리미어12 준우승"}];
+const natScore=()=>avgStat()+P.fan*.08;
+const natEv=()=>P.nat&&NAT.find(x=>x.k===P.nat.k);
+const natOn=()=>!!(P.nat&&!P.nat.done&&P.nat.y===P.year&&P.nat.m===P.month&&!P.inj);
+function checkNat(){
+  const e=NAT.find(x=>x.m===P.month&&x.st===P.stage&&x.when(P.year));
+  if(!e||P.inj)return "";
+  if(P.nat&&P.nat.y===P.year&&P.nat.k===e.k)return "";
+  if(!e.need())return ` 📋 ${e.n} 대표팀 명단에 아쉽게 빠졌어요. 능력치를 더 올려요!`;
+  P.nat={k:e.k,y:P.year,m:P.month,i:0,done:false};P.natCnt=(P.natCnt||0)+1;P.fan=clamp(P.fan+3,0,100);
+  return ` 🇰🇷 ${e.n} 국가대표로 뽑혔어요!! (인지도 +3)`;
+}
+function natOpp(e){
+  const last=P.nat.i===e.stages.length-1,fin=e.k==="asian"||e.k.startsWith("u")&&e.k!=="u18"?["일본","대만"]:["일본","미국"];
+  if(last)return fin[rnd(0,1)];
+  const pool=e.k==="asian"||e.k==="u12"||e.k==="u15"?["대만","중국","호주","일본"]:Object.keys(COUNTRY);
+  return pool[rnd(0,pool.length-1)];
+}
+function natEnd(r){P.nat.done=true;(P.natHist=P.natHist||[]).push({y:P.year,n:natEv().n,r})}
+// ---------- 포스트시즌 (KBO 방식) ----------
+const RD={wc:{n:"와일드카드 결정전",need:2,seed:4},spo:{n:"준플레이오프",need:3,seed:3},po:{n:"플레이오프",need:3,seed:2},ks:{n:"한국시리즈",need:4,seed:1}};
+const RD_ORDER=["wc","spo","po","ks"];
+const postRound=()=>RD[RD_ORDER[P.post.ri]];
+const postOn=()=>!!(P.post&&!P.post.done&&P.post.y===P.year&&P.month===7&&!P.inj&&P.stage==="1군"&&gamesLeft()<=0);
+function pickSeed(list){let tot=0;const w=list.map((s,i)=>(tot+=1/(i+1),1/(i+1)));let r=Math.random()*tot;for(let i=0;i<list.length;i++){r-=w[i];if(r<=0)return list[i]}return list[0]}
+function setupPost(){ // 10월 정규리그 경기를 다 하면 순위를 정해요
+  if(P.stage!=="1군"||P.month!==7||(P.post&&P.post.y===P.year)||gamesThisMonth()-P.gDone>0&&!P.inj)return "";
+  if(P.autoDone!==P.year){autoSeason();P.autoDone=P.year}
+  const R=P.rec,my=R.tw/Math.max(1,R.tw+R.tl);
+  const tbl=TEAMS.map(t=>[t,t===P.team?my:clamp(.5+((P.tpows[t]||3)-3)*.04+rnd(-50,50)/1000,.35,.65)]).sort((a,b)=>b[1]-a[1]);
+  const rank=tbl.findIndex(x=>x[0]===P.team)+1;
+  P.post={y:P.year,rank,tbl:tbl.map(x=>x[0]),ri:rank>=4?0:rank===3?1:rank===2?2:3,w:0,l:0,sg:0,done:rank>5,res:rank>5?"포스트시즌 탈락":"",mvps:[]};
+  if(rank<=5)startSeries();else P.post.champ=tbl[rnd(0,2)][0];
+  save();
+  return rank<=5?` 🏟️ 정규리그 끝! ${rank}위로 포스트시즌 진출!! ${postRound().n}부터 시작해요 (상대 ${P.post.opp})`:` 🏟️ 정규리그 ${rank}위… 아쉽게 가을야구는 못 가요`;
+}
+function startSeries(){
+  const p=P.post,k=RD_ORDER[p.ri],r=RD[k];
+  if(p.rank===r.seed&&k!=="wc"){const low=[];for(let s=r.seed+1;s<=5;s++)low.push(s);p.opp=p.tbl[pickSeed(low)-1]}
+  else if(k==="wc")p.opp=p.tbl[(p.rank===4?5:4)-1];
+  else p.opp=p.tbl[r.seed-1];
+  p.w=0;p.l=0;p.sg=0;
+  if(k==="wc"){if(p.rank===4)p.w=1;else p.l=1} // 4위는 1승 안고 시작
+}
+const seriesP=()=>clamp(.5+((P.tpows[P.team]||3)-(P.tpows[P.post.opp]||3))*.05+(avgStat()-70)*.003,.3,.7);
+const gameNo=()=>P.post.w+P.post.l+1-(RD_ORDER[P.post.ri]==="wc"?1:0);
+function autoToMatchPoint(){ // 시리즈가 결정되는 경기 전까지는 자동으로 진행
+  const p=P.post,r=postRound(),log=[];
+  while(p.w<r.need-1&&p.l<r.need-1){if(chance(seriesP())){p.w++;log.push("승")}else{p.l++;log.push("패")}}
+  return log;
+}
+function postAfter(win,good){ // 내가 뛴 포스트시즌 경기 결과
+  const p=P.post,k=RD_ORDER[p.ri],r=RD[k];let m="";
+  if(win){p.w++;if(good){p.sg++;P.aw["포스트시즌 데일리 MVP"]=(P.aw["포스트시즌 데일리 MVP"]||0)+1;m+="🌟 데일리 MVP!"+fm(fanAdd(1))+" "}}else p.l++;
+  if(p.w>=r.need){
+    let mv="";
+    if(k!=="wc"&&p.sg>0&&chance(.45+.25*(p.sg-1))){mv=`${r.n} MVP`;P.aw[mv]=(P.aw[mv]||0)+1;p.mvps.push(mv);m+=`🏅 ${mv}!!`+fm(fanAdd(k==="ks"?8:5))}
+    if(k==="ks"){p.done=true;p.res="한국시리즈 우승";P.cup++;P.aw["한국시리즈 우승"]=(P.aw["한국시리즈 우승"]||0)+1;
+      return `🏆🏆 한국시리즈 우승!! ${TI[P.team].f} 최고!`+fm(fanAdd(8))+" "+m}
+    const nx=RD[RD_ORDER[p.ri+1]];p.ri++;startSeries();
+    return `🎉 ${r.n} 통과! 다음은 ${nx.n} (상대 ${p.opp})! `+m;
+  }
+  if(p.l>=r.need){p.done=true;p.res=k==="ks"?"한국시리즈 준우승":`${r.n} 탈락`;p.champ=k==="ks"?p.opp:p.tbl[rnd(0,1)];
+    if(p.champ===P.team)p.champ=p.opp;
+    return k==="ks"?`🥈 한국시리즈 준우승! 아깝지만 정말 잘했어요`+fm(fanAdd(3))+" "+m:`😢 ${r.n}에서 탈락했어요. 내년엔 더 높이! `+m}
+  return `${r.n} ${p.w}승 ${p.l}패! `+m;
+}
+function autoFinishPost(){ // 부상 등으로 못 뛰면 팀이 알아서 해요
+  const p=P.post;if(!p||p.done||p.y!==P.year)return "";
+  while(!p.done){const r=postRound();if(chance(seriesP()))p.w++;else p.l++;
+    if(p.w>=r.need){if(RD_ORDER[p.ri]==="ks"){p.done=true;p.res="한국시리즈 우승";P.cup++;P.aw["한국시리즈 우승"]=(P.aw["한국시리즈 우승"]||0)+1;fanAdd(4)}else{p.ri++;startSeries()}}
+    else if(p.l>=r.need){p.done=true;p.res=RD_ORDER[p.ri]==="ks"?"한국시리즈 준우승":`${r.n} 탈락`;p.champ=RD_ORDER[p.ri]==="ks"?p.opp:p.tbl[0]===P.team?p.tbl[1]:p.tbl[0]}}
+  return ` 🏟️ 내가 없는 동안 팀의 가을야구 결과: ${p.res}`;
+}
+function startGame(kind){
+  const nat=kind===true,post=kind==="post",e=nat?natEv():null;
+  const o=nat?e.opp+P.nat.i*3+rnd(-4,4):post?68+P.post.ri*2+rnd(-4,4):STG[P.stage].opp+rnd(-8,8)+(trait()==="star"?3:0),tired=P.hp<20?-8:0;let steps;
+  if(P.pos==="야수"){steps=pickSits(SIT_BAT,4).map(s=>({k:"bat",...s}));steps.splice(2,0,{k:"def",...DEF_SITS[rnd(0,DEF_SITS.length-1)]})}
+  else{const n=P.role==="선발"?4:P.role==="중간계투"?3:2;steps=(P.role==="마무리"?SIT_PIT.slice(-2):pickSits(SIT_PIT.slice(0,5),n)).map(s=>({k:"pit",...s}))}
+  G={o,tired,steps,i:0,us:0,them:0,opp:nat?natOpp(e):post?P.post.opp:oppName(),nat,post,ab:0,h:0,hr:0,rbi:0,bb:0,er:0,k:0,fan:0,used:new Set(),busy:false,streak:0,hot:false,hpGain:0,last:null};
+  const HS={1:"주말리그",2:"황금사자기",4:"청룡기",5:"대통령배",6:"봉황대기"}; // 고교 대회 이름
+  $("g-title").textContent=nat?`🇰🇷 ${e.n.split(" ")[0]} ${e.stages[P.nat.i]}`
+    :post?`🏆 ${postRound().n} ${gameNo()}차전 (${P.post.w}승 ${P.post.l}패)`
+    :P.stage==="고"&&HS[P.month]?`${MONTHS[P.month]} ${HS[P.month]}`:`${MONTHS[P.month]} ${P.gDone+1}번째 경기`;
+  $("g-opp").textContent=TI[G.opp]?TI[G.opp].f.split(" ")[0]:G.opp;$("g-mine").textContent=nat?"🇰🇷 대한민국":isPro()?P.team:"우리 팀";
+  $("g-log").innerHTML="";$("g-last").textContent="";$("g-end").classList.add("hide");$("g-play").classList.remove("hide");
+  P.hp=Math.max(0,P.hp-10);drawStep();show("s-game");
+}
+function drawStep(){
+  const s=G.steps[G.i];setupField(s);
+  $("g-step").textContent=`${G.i+1} / ${G.steps.length}`;$("g-us").textContent=G.us;$("g-them").textContent=G.them;
+  $("g-sit").textContent=s.t;
+  const opts=choicesFor(s);
+  let hint=G.hot?"🔥 불붙었다! 이번 선택은 능력치 +8 ":"";
+  if(s.k==="pit"){if(s.c)hint+="위기! 위기관리 능력치가 도와줘요. ";if(G.last)hint+=`지난 공: ${G.last} (같은 공은 타자가 노려요)`}
+  else hint+=`상대 실력: ${G.o<statVal(opts[0].st)?"내가 더 강해요 😎":"만만치 않아요 😬"}`;
+  $("g-hint").textContent=(hint.trim()?hint.trim()+" · ":"")+"숫자(%)는 성공 확률이에요";
+  $("g-choices").innerHTML=opts.map((c,j)=>{const od=odds(s,j,c),cl=od.p>=.5?"hi":od.p>=.3?"mid":"lo";
+    return `<button class="choice" data-c="${j}"${G.auto?" disabled":""}><span class="ctop">${c.l}<b class="pct ${cl}">${od.badge||pc(od.p)}</b></span><small>${od.txt}</small><small class="st">${c.st.join("+")} ${statVal(c.st)}${s.k==="pit"?" · "+c.d:""}</small></button>`}).join("");
+  drawTac();
+}
+function addLog(txt,good){const li=document.createElement("li");li.textContent=txt;li.className=good?"good":good===false?"bad":"";$("g-log").prepend(li)}
+// ---------- 자동 경기 작전 ----------
+const TAC={
+ bat:{n:"타격 작전",o:[{k:"agg",l:"공격적 💥",d:"무조건 세게 쳐서 장타·홈런"},{k:"safe",l:"안정적 🎯",d:"맞히기·공 보기로 출루"},{k:"smart",l:"똑똑하게 🧠",d:"확률 보고 제일 좋은 것"}]},
+ def:{n:"수비 작전",o:[{k:"agg",l:"공격적 🤸",d:"다이빙·빠른 송구로 슈퍼 플레이"},{k:"safe",l:"안정적 🧤",d:"확실하게 잡아서 아웃"},{k:"smart",l:"똑똑하게 🧠",d:"확률 보고 제일 좋은 것"}]},
+ pit:{n:"투구 작전",o:[{k:"agg",l:"힘으로 🔥",d:"삼진 잡는 강한 공 위주"},{k:"safe",l:"맞혀 잡기 🎯",d:"제구 좋은 공으로 땅볼 유도"},{k:"smart",l:"똑똑하게 🧠",d:"확률 보고 제일 좋은 공"}]}};
+const tacOf=k=>{P.tac=P.tac||{bat:"smart",def:"smart",pit:"smart"};return P.tac[k]||"smart"};
+function drawTac(){
+  const keys=P.pos==="투수"?["pit"]:["bat","def"];
+  $("g-tac").innerHTML=keys.map(k=>`<div class="tacrow"><small>${TAC[k].n}</small><div class="tacs">${TAC[k].o.map(o=>`<button class="chip tac" data-tk="${k}" data-tv="${o.k}" aria-pressed="${tacOf(k)===o.k}">${o.l}</button>`).join("")}</div><small class="tacd">${TAC[k].o.find(o=>o.k===tacOf(k)).d}</small></div>`).join("");
+  $("g-auto").textContent=G&&G.auto?"⏸ 멈추고 직접 하기":"▶ 이 작전으로 자동 경기";
+  $("g-auto").classList.toggle("stop",!!(G&&G.auto));
+  $("g-autostate").textContent=G&&G.auto?(AUTO_ALL?`경기 모두 자동 중 (${AUTO_ALL.n+1}번째 경기) · 멈추면 직접 해요`:"자동으로 경기 중… 작전은 중간에 바꿀 수 있어요"):"작전을 고르고 시작하면 알아서 해요";
+}
+$("g-tac").addEventListener("click",e=>{const b=e.target.closest("[data-tk]");if(!b)return;tacOf(b.dataset.tk);P.tac[b.dataset.tk]=b.dataset.tv;save();drawTac()});
+function autoPick(s){ // 작전에 맞는 선택지 번호 고르기
+  const opts=choicesFor(s),ps=opts.map((c,j)=>odds(s,j,c).p),best=sc=>sc.indexOf(Math.max(...sc));
+  if(s.k==="bat"){const t=tacOf("bat");
+    if(t==="agg")return 0;
+    if(t==="safe")return ps[1]>=ps[2]?1:2;
+    return best(ps.map((p,j)=>p*[1.6,1.25,1,s.b.some(x=>x)?.7:.5][j]))}
+  if(s.k==="def"){const t=tacOf("def");
+    if(t==="agg")return ps[0]>=ps[2]?0:2;
+    if(t==="safe")return 1;
+    return best(ps.map((p,j)=>p*[1.05,.95,1.1][j]))}
+  const t=tacOf("pit");
+  return best(opts.map((c,j)=>ps[j]+(t==="agg"?c.p.k*.6:t==="safe"?(c.st.includes("제구")?.15:0)-c.p.k*.2:0)));
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function runAuto(id){ // id가 바뀌면 (멈췄다 다시 시작) 예전 반복은 끝내요
+  const g=G;
+  while(g.auto&&g.autoId===id&&g.i<g.steps.length&&!$("s-game").classList.contains("hide")){
+    while(g.busy)await sleep(100);
+    await sleep(calm?D(300):D(650));
+    if(!g.auto||g.autoId!==id||g!==G||g.i>=g.steps.length)break;
+    await playChoice(autoPick(g.steps[g.i]),true);
+  }
+  if(g.autoId===id&&g.auto){g.auto=false;if(g===G)drawTac()}
+}
+function goAuto(){G.auto=true;G.wasAuto=true;G.autoId=(G.autoId||0)+1;drawTac();runAuto(G.autoId)}
+$("g-auto").addEventListener("click",()=>{
+  if(!G||G.i>=G.steps.length)return;
+  if(G.auto){G.auto=false;if(AUTO_ALL)stopAutoAll("⏸ 자동을 멈췄어요. 이번 경기부터 직접 해요!");drawTac();return}
+  goAuto();
+});
+// ---------- 경기 모두 자동 ----------
+let AUTO_ALL=null; // {w,l,n,msgs}
+function stopAutoAll(why){
+  const A=AUTO_ALL;AUTO_ALL=null;if(!A)return "";
+  return `🤖 자동 경기 ${A.n}경기: ${A.w}승 ${A.l}패${A.msgs.length?" · "+A.msgs.join(" "):""}${why?" · "+why:""}`;
+}
+$("a-auto").addEventListener("click",()=>{
+  if($("a-game").disabled||P.inj)return;
+  AUTO_ALL={w:0,l:0,n:0,msgs:[]};$("a-game").click();if(G&&!$("s-game").classList.contains("hide"))goAuto();
+});
+function autoAllNext(win){ // 경기가 끝나면 잠깐 결과를 보여 주고 다음 경기로
+  const A=AUTO_ALL;if(!A)return;A.n++;win?A.w++:A.l++;
+  if(G.natMsg)A.msgs.push(G.natMsg.trim());
+  const g=G;
+  setTimeout(()=>{
+    if(AUTO_ALL!==A)return;
+    if(G!==g||$("g-end").classList.contains("hide")){$("log").textContent=stopAutoAll("돌아가기를 눌러서 멈췄어요")+" "+$("log").textContent;return}
+    $("g-done").click();
+    let why="";
+    if(P.inj)why="🩹 다쳐서 멈췄어요";else if(P.hp<20)why="😓 체력이 너무 낮아서 멈췄어요. 쉬기를 추천해요";
+    if(!why&&!$("a-game").disabled){$("a-game").click();if(!$("s-game").classList.contains("hide")){goAuto();return}}
+    $("log").textContent=stopAutoAll(why)+" "+$("log").textContent;
+  },calm?D(900):D(1800));
+}
+$("g-choices").addEventListener("click",e=>{
+  const b=e.target.closest("[data-c]");if(!b||G.busy||G.auto)return;playChoice(+b.dataset.c);
+});
+async function playChoice(j,isAuto){
+  if(G.busy)return;G.busy=true;
+  for(const x of document.querySelectorAll("#g-choices button")){x.disabled=true;if(isAuto&&+x.dataset.c===j)x.classList.add("picked")}
+  const s=G.steps[G.i],c=choicesFor(s)[j];
+  for(const k of c.st)G.used.add(k);
+  const od=odds(s,j,c);
+  if(c.p)G.last=c.p.n;
+  G.fx={k:"text",t:""};G.good=false;G.hpB=0;G.txt="";
+  if(s.k==="bat")doBat(s,j,od);else if(s.k==="def")doDef(s,j,od);else doPit(s,c.p,od);
+  $("g-last").textContent="";
+  await play(G.fx);
+  let line=G.txt;
+  if(G.good){const add=Math.min(G.hpB,maxHp()-P.hp);P.hp+=Math.max(0,add);G.hpGain+=Math.max(0,add);if(add>0)line+=` (체력 +${add})`;G.streak++}else G.streak=0;
+  G.hot=G.streak>=2;if(G.hot)line+=" 🔥";
+  addLog((isAuto?"🤖 ":"")+line,G.good);$("g-last").textContent=line;$("g-last").className="last "+(G.good?"good":"bad");
+  G.i++;G.busy=false;if(G.i<G.steps.length)drawStep();else{G.auto=false;endGame()}
+}
+function res(k,t,good,hp,extra){G.fx={k,t,...extra};G.good=good;G.hpB=hp||0}
+function doBat(s,j,od){
+  const tag=s.t.split(",")[0];
+  const clutch=/찬스|기회/.test(s.t);
+  const hit=(kind,t)=>{const a=advance(s.b,kind);G.h++;G.us+=a.runs;G.rbi+=a.runs;if(kind==="hr")G.hr++;G.fan+=(kind==="hr"?3:1)+(clutch&&a.runs?2:0);
+    res(kind,t,true,kind==="hr"?3:2,{mv:a.mv});G.txt=`${tag}: ${t}${a.runs?` ${a.runs}점!`:""}`};
+  if(j===0){G.ab++;if(chance(od.p)){if(chance(od.hr))hit("hr","홈런!!");else hit("double","2루타!")}
+    else if(chance(.6)){res("k","삼진",false,0,{color:"#ff8787"});G.txt=`${tag}: 헛스윙 삼진`}
+    else{res("fly","아웃",false);G.txt=`${tag}: 높이 뜬 공, 아웃`}}
+  else if(j===1){G.ab++;if(chance(od.p))hit(chance(.15)?"double":"single",chance(.5)?"안타!":"깨끗한 안타!");
+    else{res("ground","땅볼 아웃",false);G.txt=`${tag}: 땅볼 아웃`}}
+  else if(j===2){if(chance(od.p)){const a=advance(s.b,"bb");G.bb++;G.us+=a.runs;G.rbi+=a.runs;res("bb","볼넷",true,1,{mv:a.mv});G.txt=`${tag}: 볼넷으로 걸어 나가요${a.runs?" (밀어내기 1점)":""}`}
+    else{G.ab++;res("k","루킹 삼진",false,0,{color:"#ff8787"});G.txt=`${tag}: 루킹 삼진`}}
+  else{const on=s.b.some(x=>x);
+    if(!on){G.ab++;if(chance(od.p)){const a=advance(s.b,"buntHit");G.h++;res("buntHit","번트 안타!",true,2,{mv:a.mv});G.txt=`${tag}: 기습 번트 안타!`}
+      else{res("buntOut","번트 아웃",false);G.txt=`${tag}: 번트 아웃`}}
+    else if(chance(od.p)){const a=advance(s.b,"sac");G.us+=a.runs;G.rbi+=a.runs;res("sac","번트 성공!",true,1,{mv:a.mv});G.txt=`${tag}: 희생 번트 성공! 주자가 한 베이스씩${a.runs?" · 1점!":""}`}
+    else{G.ab++;res("buntOut","번트 실패",false);G.txt=`${tag}: 번트 실패, 아웃`}}
+}
+// 수비: 실제 야구처럼 누가 아웃되고 주자가 어디까지 가는지 정해요
+function doDef(s,j,od){
+  if(j===0&&chance(.04))G.hurt=true;
+  const ok=chance(od.p),of=isOF(),[r1,r2,r3]=s.b,tag=s.t.split(",")[0];
+  const mv=[],add=(id,f,t)=>mv.push({id,from:f,to:Math.min(t,4)});
+  let fx,txt;
+  const lost=r=>r?`${r}점 줬어요`:"주자가 살았어요 (위기!)";
+  if(!of){
+    if(ok&&j===2&&r1){ // 2루 포스 아웃, 타자는 1루에
+      if(r2)add("r2",2,3);add("bat",0,1);
+      fx={mode:"in2b",out:{id:"r1",from:1,to:2},t:"포스 아웃!"};txt="2루로 송구! 1루 주자 포스 아웃 🎯";
+    }else if(ok){ // 1루 송구로 타자 아웃, 밀려나는 주자만 한 베이스
+      if(r1){if(r2)add("r2",2,3);add("r1",1,2)}
+      fx={mode:"in1b",out:{id:"bat",from:0,to:1},t:j===0?"슈퍼 캐치!":"아웃!"};
+      txt=j===0?"몸을 날려 잡고 1루 송구, 아웃! 🤸":j===1?"앞으로 나와 잡고 1루 송구, 아웃!":"재빨리 1루로 던져 아웃! 🎯";
+    }else{
+      const a=advance(s.b,"err1");mv.push(...a.mv);
+      fx={mode:j===2&&r1?"in2b":"inErr",t:j===2?"세이프":"실책…"};
+      txt=`${j===0?"몸을 날렸지만 공이 빠졌어요":j===1?"알을 깠어요 (실책)":r1?"2루 송구가 늦어 모두 세이프":"1루 송구가 빗나갔어요"}… ${lost(a.runs)}`;
+    }
+  }else if(j<2){
+    if(ok){fx={mode:"ofCatch",t:j===0?"슈퍼 캐치!":"아웃!"};txt=j===0?"다이빙 캐치! 슈퍼 플레이 🤸":"뜬공을 안전하게 잡았어요, 아웃!"}
+    else{const a=advance(s.b,"err2");mv.push(...a.mv);fx={mode:"ofMiss",t:j===0?"뒤로 빠졌어요":"놓쳤어요"};
+      txt=`${j===0?"몸을 날렸지만 공이 뒤로 빠졌어요":"공을 떨어뜨렸어요"}… ${lost(a.runs)}`}
+  }else{ // 안타를 잡아 앞 주자를 잡는 송구 (2루 주자는 홈, 1루 주자는 3루로 달려요)
+    const tgt=r2?4:3,lead=r2?"r2":"r1",from=r2?2:1;
+    if(r3)add("r3",3,4);if(r2&&r1)add("r1",1,2);add("bat",0,1);
+    if(ok){fx={mode:"ofThrow",tgt,out:{id:lead,from,to:tgt},t:"보살!"};txt=`${tgt===4?"홈":"3루"}으로 레이저 송구! 주자 아웃, 보살! 🎯`}
+    else{add(lead,from,tgt);fx={mode:"ofThrow",tgt,t:"세이프"};txt=`${tgt===4?"홈":"3루"} 송구가 늦었어요, 세이프…`}
+  }
+  const runs=mv.filter(x=>x.to>=4).length;G.them+=runs;
+  if(ok)txt+=runs?` (${runs}점은 들어왔어요)`:"";
+  if(ok)G.fan+=j===1?0:j===0?3:2;
+  res("def",fx.t,ok,ok?2:0,{...fx,j,mv,good:ok});
+  G.txt=`${tag}: ${txt}`;
+}
+function doPit(s,pt,od){
+  const tag=s.t.split(",")[0];
+  const p=od.kn?od.lo+Math.random()*(od.hi-od.lo):od.p;
+  if(chance(p)){const k=chance(pt.k);if(k)G.k++;G.fan+=s.c?2:1;
+    if(k)res("k","삼진!!",true,2,{color:"#f2cf3b"});else res(pt.n==="체인지업"||chance(.5)?"ground":"fly","아웃!",true,1);
+    G.txt=`${tag}: ${pt.n}로 ${k?"삼진!! 🔥":"범타 처리, 아웃"}`}
+  else{const walk=chance(clamp(.35-(P.s["제구"]-50)*.005,.08,.4));
+    const kind=walk?"bb":chance(.08)?"hr":chance(.22)?"double":"single",a=advance(s.b,kind);
+    G.er+=a.runs;G.them+=a.runs;
+    res(kind,{bb:"볼넷",hr:"홈런 맞았어요",double:"2루타 허용",single:"안타 허용"}[kind],false,0,{mv:a.mv,color:"#ff8787"});
+    G.txt=`${tag}: ${pt.n}가 ${walk?"빠졌어요, 볼넷":"맞았어요"}${a.runs?` · ${a.runs}점 줬어요`:""}`}
+}
+function endGame(){
+  const R=P.rec,pit=P.pos==="투수";
+  let hid=0;
+  if(pit&&P.role==="선발"){const a=avgStat();hid=chance(clamp(.65-(a-65)*.01,.2,.85))?rnd(1,2):0;G.k+=rnd(1,2)+(P.s["구속"]+P.s["구위"]>170?rnd(1,2):0);G.er+=hid}
+  if(pit){G.us+=rnd(1,6);G.them+=hid+rnd(0,3)}else{G.us+=rnd(0,4);G.them+=rnd(1,6)}
+  if(P.role==="마무리")G.us=Math.max(G.us,G.them+(G.er?0:1));
+  const tp=G.nat?4:isPro()?(P.tpows[P.team]||3):3;if(G.us===G.them){if(chance(.4+tp*.04))G.us++;else G.them++}
+  const win=G.us>G.them;
+  const good=pit?G.er===0:(G.h>=2||G.hr>0),bad=pit?G.er>=3:G.h===0&&!G.bb;
+  if(!G.nat&&!G.post){R.g++;win?R.tw++:R.tl++;
+    if(pit){R.ip+=P.role==="선발"?6:1;R.er+=G.er;R.k+=G.k;
+      if(P.role==="마무리"){if(win&&!G.er)R.sv++;else if(!win)R.l++}
+      else if(P.role==="선발"){if(win&&G.er<=3)R.w++;else if(!win&&G.er>=3)R.l++}
+      else if(win&&!G.er&&chance(.3))R.w++}
+    else{R.ab+=G.ab;R.h+=G.h;R.hr+=G.hr;R.rbi+=G.rbi;R.bb+=G.bb}
+    P.form=clamp((P.form||0)+(good?1:bad?-1:0),-6,6);
+  }
+  const ups=[];for(const k of G.used){if(chance(win?.3:.2)&&P.s[k]<100){P.s[k]++;ups.push(k)}}
+  // 인지도: 경기 활약 + 승리 + 수훈 선수, 부진하면 내려가요
+  let fanRaw=G.fan+(win?1:0)+(win&&good?1:0);
+  const mult=G.nat?(isPro()?1:.5):G.post?1.2:P.stage==="1군"?.6:P.stage==="2군"?.4:.25;
+  let fanUp=Math.round(fanRaw*mult);if(trait()==="star")fanUp=Math.round(fanUp*1.5);
+  if(bad&&!win&&isPro())fanUp-=P.stage==="1군"?2:1;
+  let natMsg="";
+  if(G.nat){const e=natEv();
+    if(win){P.nat.i++;
+      if(P.nat.i>=e.stages.length){natEnd(e.win);P.aw[e.win]=(P.aw[e.win]||0)+1;fanUp+=10;natMsg=`🏆 ${e.win}!! 대한민국 최고! `}
+      else natMsg=`🇰🇷 ${e.stages[P.nat.i-1]} 통과! 다음은 ${e.stages[P.nat.i]}! `}
+    else if(P.nat.i===e.stages.length-1){natEnd(e.second);P.aw[e.second]=(P.aw[e.second]||0)+1;fanUp+=4;natMsg=`🥈 ${e.second}! 아깝지만 잘했어요. `}
+    else{const st=e.stages[P.nat.i];natEnd(`${st} 탈락`);natMsg=`😢 ${st}에서 탈락했어요. 다음 대회를 노려요! `}
+  }else if(G.post)natMsg=postAfter(win,good)+" ";
+  else P.gDone++;
+  fanUp=fanAdd(fanUp);
+  let hurt="";if(G.hurt){const i=randomInjury();hurt=` · 🩹 다쳤어요! ${i.name} ${i.left}개월${i.perm?` · 😢 ${i.perm}`:""}`;
+    if(G.nat&&P.nat&&!P.nat.done){natEnd("부상으로 하차");hurt+=" · 대표팀에서 빠져요"}}
+  G.natMsg=natMsg;
+  const lvm=lvNews();
+  save();
+  $("g-us").textContent=G.us;$("g-them").textContent=G.them;
+  $("g-result").textContent=(win?`승리! ${G.us} : ${G.them} 🎉`:`아쉽게 졌어요 ${G.us} : ${G.them}`)+(G.wasAuto?" · 🤖 자동 경기":"");
+  const mine=pit?`${G.er}실점 · 삼진 ${G.k}개`:`${G.ab}타수 ${G.h}안타${G.hr?` · 홈런 ${G.hr}`:""}${G.rbi?` · ${G.rbi}타점`:""}`;
+  $("g-gain").textContent=`${natMsg}오늘 내 기록: ${mine}${win&&good?" · 🌟 오늘의 수훈 선수!":""}${G.hpGain?` · 잘해서 체력 +${G.hpGain}`:""}${fanUp?` · 인지도 ${fanUp>0?"+":""}${fanUp}${fanUp<0?" (부진 😢)":""}`:""}${ups.length?` · 성장! ${ups.map(k=>k+" +1").join(", ")}`:""}${hurt}${lvm}${P.form<=-4&&isPro()&&!G.nat&&!G.post?" · ⚠️ 계속 부진하면 트레이드될 수도 있어요":""}`;
+  $("g-play").classList.add("hide");$("g-end").classList.remove("hide");G.ups=ups;
+  if(AUTO_ALL){$("g-result").textContent+=` (${AUTO_ALL.n+1}번째)`;autoAllNext(win)}
+}
+$("a-game").addEventListener("click",()=>{
+  if(natOn())startGame(true);
+  else if(gamesLeft()>0)startGame(false);
+  else if(postOn()){autoToMatchPoint();save();startGame("post")}
+});
+$("g-done").addEventListener("click",()=>{const l=gamesLeft();
+  startMonth(P.inj?`${G.post?G.natMsg:""}🩹 다쳐서 남은 경기는 못 나가요. 재활하기로 빨리 나아요!`:G.post?`${G.natMsg}${postOn()?"🏆 다음 경기도 화이팅!":""}`:natOn()?`${G.natMsg}🇰🇷 국가대표 다음 경기도 힘내요!`:G.nat?`${G.natMsg}${l?`이제 팀으로 돌아가요. 남은 경기 ${l}개`:""}`:l?`다음 경기도 힘내요! 이번 달 남은 경기 ${l}개`:"이번 달 경기 끝! 이제 훈련, 쉬기, 팬 서비스 중에 골라요");
+  drawDay(G.ups.length?G.ups:null)});
+
+// ---------- 시즌 끝: 자동 경기, 상, 나이 ----------
+function autoSeason(){
+  const R=P.rec,a=avgStat(),n=144-DIRECT,tp=P.tpows[P.team]||3;R.g+=n;
+  const tw=Math.round(n*clamp(.5+(a-65)*.004+(tp-3)*.04,.3,.7));R.tw+=tw;R.tl+=n-tw;
+  if(P.pos==="야수"){const ab=n*4-rnd(0,40),bavg=clamp(.25+(P.s["컨택"]-70)*.0035+rnd(-15,15)/1000,.18,.37);
+    const h=Math.round(ab*bavg),hr=Math.round(ab*Math.max(0,P.s["파워"]-55)*.0011*rnd(85,115)/100);
+    R.ab+=ab;R.h+=h;R.hr+=hr;R.rbi+=Math.round(hr*2.2+h*.25);R.bb+=Math.round(ab*clamp(.06+(P.s["컨택"]-65)*.002,.03,.15))}
+  else{const era=clamp(4.6-(a-68)*.08+rnd(-4,4)/10,1.6,8),gm=P.role==="선발"?30-DIRECT:60-DIRECT,ip=P.role==="선발"?gm*6:gm;
+    R.ip+=ip;R.er+=Math.round(era*ip/9);R.k+=Math.round(ip*clamp(.7+(P.s["구속"]+P.s["구위"]-130)*.008,.4,1.3));
+    if(P.role==="선발"){R.w+=Math.round(gm*clamp(.4+(a-65)*.01,.15,.7));R.l+=Math.round(gm*clamp(.35-(a-65)*.008,.1,.55))}
+    else if(P.role==="마무리")R.sv+=Math.round(gm*clamp(.45+(a-65)*.012,.1,.8));
+    else{R.w+=rnd(1,6);R.l+=rnd(1,5)}}
+}
+function awards(R,news){
+  const got=[],pit=P.pos==="투수",avg=R.ab?R.h/R.ab:0,era=R.ip?R.er*9/R.ip:9;
+  if(!pit){
+    if(R.hr>=rnd(30,38))got.push("홈런왕");if(avg>=.33+rnd(0,20)/1000)got.push("타격왕");
+    if(R.rbi>=rnd(105,125))got.push("타점왕");if(R.h>=rnd(175,195))got.push("최다안타");
+    if(avg*1000/3+R.hr+P.s["수비"]/2>=rnd(150,175))got.push("골든글러브");
+  }else{
+    if(R.w>=rnd(14,18))got.push("다승왕");if(R.ip>=100&&era<=2.2+rnd(0,6)/10)got.push("평균자책점왕");
+    if(R.k>=rnd(170,200))got.push("탈삼진왕");if(R.sv>=rnd(32,40))got.push("세이브왕");
+    if(era<=3.3&&(R.w>=14||R.sv>=30))got.push("골든글러브");
+  }
+  if(!P.rookie&&!P.aw["신인왕"]&&P.pyear<=5&&(pit?era<=3.8&&(R.w>=8||R.sv>=15):(avg>=.28||R.hr>=15)))got.push("신인왕");
+  P.rookie=true;
+  const mvp=pit?(era<=2.5&&(R.w>=17||R.sv>=40)):((avg>=.33&&R.hr>=30)||R.hr>=45);
+  if(mvp&&chance(.6)){got.push("MVP");P.mvp++}
+  if(got.includes("MVP")||got.filter(x=>x.endsWith("왕")).length>=2)got.push(pit?"일구회 최고투수상":"일구회 최고타자상");
+  let fu=0;for(const a of got){P.aw[a]=(P.aw[a]||0)+1;fu+=fanAdd(a==="MVP"?12:a==="골든글러브"?5:4)}
+  if(got.length)news.push(`🏅 수상: ${got.join(", ")}`+fm(fu));
+  return got;
+}
+function endSeason(){
+  const news=[],R=P.rec,st=P.stage,wasPro=isPro();let got=[];
+  if(st==="1군"){if(P.autoDone!==P.year){autoSeason();P.autoDone=P.year}
+    news.push(`직접 한 ${DIRECT}경기 + 자동 ${144-DIRECT}경기 = 144경기 기록이에요.`);
+    const wr=R.tw/(R.tw+R.tl),ps=P.post&&P.post.y===P.year?P.post:null;
+    if(ps){
+      news.push(`📊 정규리그 ${ps.rank}위 (${R.tw}승 ${R.tl}패) · 가을야구: ${ps.res}`);
+      if(ps.res==="한국시리즈 우승"){got.push("한국시리즈 우승");news.push(`🏆 ${TI[P.team].f} 한국시리즈 우승!! 최고의 시즌!`)}
+      else if(ps.champ)news.push(`올해 우승은 ${TI[ps.champ].f}. 내년엔 우리가!`);
+      got.push(...ps.mvps);
+      (P.postHist=P.postHist||[]).push({y:P.year,rank:ps.rank,res:ps.res});
+    }
+    if(wr<.42)news.push(`팀 성적 ${R.tw}승 ${R.tl}패. 팀이 하위권이라 관심이 줄었어요 (인지도 ${fs(fanAdd(-2))})`);
+    else if(!ps)news.push(`팀 성적 ${R.tw}승 ${R.tl}패.`);
+    const g=perfGrade({sc:"1군",r:R}),d=fanAdd([-5,-2,0,3,6][g]);
+    if(d)news.push(d>0?`📣 ${GRADE[g]} 팬들이 늘었어요 (인지도 ${fs(d)})`:`📣 ${GRADE[g]} 팬들이 실망했어요 (인지도 ${fs(d)})`);
+    got=got.concat(awards(R,news));
+  }
+  if(wasPro){const dec=fanAdd(-Math.round(P.fan*.18));if(dec)news.push(`🍂 시즌이 끝나면 팬들의 관심이 조금 식어요. 매년 활약해야 유지돼요`+fm(dec))}
+  if(wasPro){P.money=r1(P.money+P.salary);news.push(`💰 올해 연봉 ${won(P.salary)}을 받았어요`);if(P.contract>0)P.contract--}
+  $("ss-title").textContent=`${P.year}년 ${STG[st].name} 시즌 끝! (${P.age}살)`;$("ss-rec").innerHTML=recHTML(R);
+  P.hist.push({y:P.year,age:P.age,sc:st,team:wasPro?P.team:(P.school?P.school.n:STG[st].name),r:{...R},aw:got,sal:wasPro?P.salary:0});
+  for(const k in P.s)P.peak[k]=Math.max(P.peak[k]||0,P.s[k]);
+  if(P.age<=19){for(const k in P.s)P.s[k]=Math.min(100,P.s[k]+rnd(0,2));news.push("한 해 동안 키가 자랐어요! 모든 능력치 조금 상승 📈")}
+  else if(P.age>=37){for(const k in P.s)P.s[k]=Math.max(1,P.s[k]-rnd(2,4));news.push("📉 나이가 들어 능력치와 체력이 많이 내려갔어요")}
+  else if(P.age>=33){for(const k in P.s)P.s[k]=Math.max(1,P.s[k]-rnd(1,2));news.push("📉 정점이 지나서 능력치가 조금 내려갔어요")}
+  const q=[];
+  if(st==="초"){P.grade++;if(P.grade>6){P.stage="중";P.grade=1;P.team=teamName("중");q.push("school");news.push("🎒 중학교에 올라가요! 학교를 골라요")}}
+  else if(st==="중"){P.grade++;if(P.grade>3){P.stage="고";P.grade=1;P.team=teamName("고");q.push("school");news.push("🎒 고등학교에 올라가요! 학교를 골라요")}}
+  else if(st==="고"){P.grade++;if(P.grade>3){
+      const a=avgStat()+(P.school&&P.school.t==="star"?3:0),rd=a>=65?"1라운드":a>=55?"3라운드":a>=45?"7라운드":null;
+      const bonusM={"1라운드":3,"3라운드":1,"7라운드":.4}[rd]||0;
+      P.team=TEAMS[rnd(0,9)];P.grade=0;P.pyear=1;P.stage="2군";P.faNext=8;P.salary=.3;P.contract=0;P.money=r1(P.money+bonusM);
+      P.teamMsg=rd?`${rd} 지명 · 계약금 ${won(bonusM)} · 연봉 ${won(.3)}`:`육성선수로 입단 · 연봉 ${won(.3)}`;
+      // 고향 연고 팀이 조금 더 뽑아 가고 싶어 해요
+      const ht=(HOME_TEAM[P.home]||[]);if(ht.length&&chance(.35)){P.team=ht[rnd(0,ht.length-1)]}
+      const fd=fanAdd(({"1라운드":8,"3라운드":4,"7라운드":2}[rd]||0)+(isHomeTeam(P.team)?3:0));
+      if(isHomeTeam(P.team))P.teamMsg+=" · 🏠 고향 팀!";
+      news.push(rd?`🎉 KBO 신인 드래프트 ${rd}로 ${TI[P.team].f}에 지명됐어요!${fd?` (인지도 ${fs(fd)})`:""}`:`드래프트 지명은 못 받았지만 ${TI[P.team].f}에 육성선수로 입단했어요!`);
+      q.push("team")}}
+  else{P.pyear++;
+    if(st==="2군"&&avgStat()>=62){P.stage="1군";news.push(`⬆️ 1군으로 올라갔어요! 이제 진짜 프로!`+fm(fanAdd(5)))}
+    else if(st==="1군"&&(P.pos==="야수"?R.ab&&R.h/R.ab<.22:R.ip&&R.er*9/R.ip>6)){P.stage="2군";news.push(`⬇️ 성적이 안 좋아서 2군으로 내려갔어요…`+fm(fanAdd(-5)))}}
+  if(wasPro){if(P.pyear>=P.faNext)q.push("fa");else if(P.contract<=0)q.push("salary")}
+  P.age++;P.year++;P.month=0;P.gDone=0;P.rec=newRec();P.form=0;P.hp=maxHp();rollTpows();
+  if(isPro()&&P.age>=LEG.age)q.push("old");
+  const lm=lvNews();if(lm)news.push(lm.trim());
+  const nm=checkNat();if(nm)news.push(nm.trim());
+  P.queue=q;
+  $("ss-news").innerHTML=news.map(n=>`<li>${esc(n)}</li>`).join("");
+  save();show("s-season");
+}
+$("ss-next").addEventListener("click",()=>nextStep());
+function nextStep(msg){
+  const q=(P.queue||[]).shift();save();
+  if(q==="school")showSchool();
+  else if(q==="team")showTeam(P.team,"🎉 KBO 드래프트!",P.teamMsg||"",()=>nextStep());
+  else if(q==="fa")showFA();
+  else if(q==="salary")showSalary();
+  else if(q==="old"){
+    if(P.age>=45){retire("45살이 되어 은퇴해요.");return}
+    $("old-title").textContent=`${P.age}살이 되었어요`;
+    $("old-msg").textContent=`은퇴하기 좋은 나이예요. 체력은 최대 ${maxHp()}까지만 차요. ${isLegend()?"지금 은퇴하면 레전드예요! 👑":"아직 레전드 조건을 다 못 채웠어요."}`;
+    show("s-old");
+  }
+  else startMonth(msg||`새 시즌 시작! ${P.year}년, ${P.age}살`);
+}
+$("old-more").addEventListener("click",()=>nextStep(`1년 더! ${P.year}년, ${P.age}살 시즌 시작`));
+$("old-ret").addEventListener("click",()=>retire());
+
+// ---------- 연봉 협상 ----------
+const GRADE=["아쉬운 시즌이었어요","조금 아쉬운 시즌이었어요","평범한 시즌이었어요","좋은 시즌이었어요!","최고의 시즌이었어요!!"];
+function perfGrade(h){
+  if(!h||h.sc!=="1군")return 2;
+  const R=h.r;let s;
+  if(P.pos==="야수"){const avg=R.ab?R.h/R.ab:0;s=(avg-.26)*400+(R.hr-10)*.8+(R.rbi-60)*.1}
+  else{const era=R.ip?R.er*9/R.ip:9;s=(4-era)*12+(R.w-8)*1.5+R.sv*.4}
+  return s>=30?4:s>=12?3:s>=0?2:s>=-12?1:0;
+}
+function showSalary(){
+  const h=P.hist[P.hist.length-1],g=perfGrade(h),RG=[[-25,-10],[-5,0],[5,15],[25,45],[60,100]][g];
+  let off;
+  if(!h||h.sc!=="1군")off=Math.max(.3,P.salary*(1+rnd(0,10)/100));
+  else off=Math.max(.3,P.salary*(1+rnd(RG[0],RG[1])/100)+(h.aw?h.aw.length*.5:0)+(P.fan>=70?.5:0),(avgStat()-55)*.15);
+  SAL={g,offer:r1(clamp(off,.3,30)),asked:false};
+  $("sal-grade").textContent=`${h&&h.sc==="2군"?"2군에서 열심히 뛰었어요.":GRADE[g]} 구단이 새 연봉을 제시했어요.`;
+  $("sal-msg").textContent="어떻게 할까요?";drawSal();show("s-sal");
+}
+function drawSal(){
+  $("sal-now").textContent=won(P.salary);$("sal-offer").textContent=won(SAL.offer);
+  const ch=P.salary?Math.round((SAL.offer/P.salary-1)*100):0;
+  $("sal-chg").textContent=ch>0?`▲ ${ch}% 올랐어요`:ch<0?`▼ ${-ch}% 내려갔어요`:"그대로예요";
+  $("sal-up1").disabled=$("sal-up2").disabled=SAL.asked;
+}
+$("sal-ok").addEventListener("click",()=>{const old=P.salary;P.salary=SAL.offer;
+  let d=0,why="";
+  if(!SAL.asked){d+=1;why="바로 도장 찍은 모습에 팬들이 좋아해요"}
+  if(P.salary>=10&&old<10){d+=3;why="연봉 10억 돌파! 스타 대접"}
+  else if(P.salary<old){d-=2;why="연봉이 깎였다는 소식이 났어요"}
+  d=fanAdd(d);save();nextStep(`💰 연봉 계약 완료! ${won(old)} → ${won(P.salary)}${d?` · ${why} (인지도 ${fs(d)})`:""}`)});
+$("sal-up1").addEventListener("click",()=>{
+  SAL.asked=true;
+  if(chance(.7+P.fan/400)){SAL.offer=r1(SAL.offer*1.1);$("sal-msg").textContent="구단: 좋아요, 조금 더 드릴게요! 😊"}
+  else $("sal-msg").textContent="구단: 이게 최선이에요 😅";
+  drawSal();
+});
+$("sal-up2").addEventListener("click",()=>{
+  SAL.asked=true;
+  if(chance(.2+(SAL.g>=4?.3:SAL.g===3?.12:0)+P.fan/300)){SAL.offer=r1(clamp(SAL.offer*1.3,.3,30));$("sal-msg").textContent="구단: 대단한 활약이었으니 인정! 🎉"}
+  else{SAL.offer=r1(Math.max(.3,SAL.offer*.95));P.fan=clamp(P.fan-2,0,100);$("sal-msg").textContent="구단이 실망했어요… 오히려 조금 깎였어요 😢 (인지도 -2)"}
+  drawSal();
+});
+
+// ---------- FA ----------
+function showFA(){
+  const a=avgStat(),yrs=P.age>=35?2:4;
+  const others=TEAMS.filter(t=>t!==P.team).sort(()=>Math.random()-.5),home=(HOME_TEAM[P.home]||[]).filter(t=>t!==P.team);
+  if(home.length){const h=home[rnd(0,home.length-1)];others.splice(others.indexOf(h),1);others.unshift(h)} // 고향 팀은 꼭 제안해요
+  const offers=[P.team,...others.slice(0,3)];
+  $("fa-list").innerHTML=offers.map(t=>{
+    const m=Math.max(3,Math.round(((a-50)*1.0+P.fan*.4+(P.age<33?6:0))*(yrs/4)*rnd(85,120)/100));
+    return `<button class="offer" data-t="${t}" data-m="${m}" data-y="${yrs}"><span><b>${TI[t].f}</b><br><small>${t===P.team?"잔류 · ":""}${isHomeTeam(t)?"🏠 고향 팀 · ":""}${yrs}년 · 연봉 ${won(r1(m/yrs))}</small></span><span class="big" style="color:var(--orange)">총 ${m}억</span></button>`}).join("");
+  show("s-fa");
+}
+$("fa-list").addEventListener("click",e=>{
+  const b=e.target.closest(".offer");if(!b)return;const t=b.dataset.t,m=+b.dataset.m,y=+b.dataset.y,old=P.team;
+  P.team=t;P.salary=r1(m/y);P.contract=y;P.faNext=P.pyear+4;if(t!==old)P.trades.push(`${P.year} FA ${old}→${t}`);
+  const d=fanAdd((t===old?4:isHomeTeam(t)?3:-2)+(m>=80?3:0));save();
+  const fm=` (인지도 ${fs(d)}${m>=80?" · 대형 계약!":""})`;
+  if(t!==old)showTeam(t,"✍️ FA 이적!",`${y}년 총액 ${m}억 · 연봉 ${won(P.salary)}`,()=>nextStep(`✍️ ${TI[t].f}와 ${m}억에 계약했어요! 옛 팀 팬들은 아쉬워해요${fm}`));
+  else nextStep(`✍️ ${TI[t].f}에 ${m}억으로 잔류! 원클럽맨에 팬들이 감동했어요${fm}`);
+});
+
+// ---------- 연도별 기록 ----------
+function histTable(){
+  const pit=P.pos==="투수";
+  const head=pit?["연도","나이","팀","경기","승","패","세","평자","삼진","연봉"]:["연도","나이","팀","경기","타율","안타","홈런","타점","볼넷","연봉"];
+  const row=(h,cls)=>{const r=h.r;const c=pit?[r.g,r.w,r.l,r.sv,eraStr(r.er,r.ip),r.k]:[r.g,avgStr(r.h,r.ab),r.h,r.hr,r.rbi,r.bb];
+    return `<tr${cls?` class="${cls}"`:""}><td>${h.y}</td><td>${h.age}</td><td>${esc(h.team)}${h.sc==="2군"?" (2군)":""}</td>${c.map(x=>`<td>${x}</td>`).join("")}<td>${cls?wonS(P.money):wonS(h.sal)}</td></tr>`+
+      (h.aw&&h.aw.length?`<tr class="aw"><td colspan="${head.length}">🏅 ${esc(h.aw.join(", "))}</td></tr>`:"")+
+      (cls?"":(P.postHist||[]).filter(x=>x.y===h.y).map(x=>`<tr class="aw"><td colspan="${head.length}">🏟️ 정규리그 ${x.rank}위 · ${esc(x.res)}</td></tr>`).join(""))+
+      (cls?"":(P.natHist||[]).filter(x=>x.y===h.y).map(x=>`<tr class="aw"><td colspan="${head.length}">🇰🇷 ${esc(x.n)} · ${esc(x.r)}</td></tr>`).join(""))};
+  const body=P.hist.map(h=>row(h)).join("")||`<tr><td colspan="${head.length}" style="text-align:center">아직 끝난 시즌이 없어요</td></tr>`;
+  return `<thead><tr>${head.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${body}${row({y:"통산",age:"",team:"1군",r:career()},"tot")}</tbody>`;
+}
+$("b-hist").addEventListener("click",()=>{$("h-title").textContent=`📊 ${P.nm} 연도별 기록`;$("h-table").innerHTML=histTable();show("s-hist")});
+$("h-back").addEventListener("click",()=>startMonth($("log").textContent));
+
+// ---------- 은퇴 ----------
+$("b-retire").addEventListener("click",()=>{
+  $("retire-msg").textContent=isLegend()?"지금 은퇴하면 레전드가 돼요! 👑":"아직 레전드 조건을 다 못 채웠어요. 그래도 은퇴할 수 있어요.";
+  $("retirebox").classList.remove("hide");$("retirebox").scrollIntoView({behavior:calm?"auto":"smooth"});
+});
+$("r-no").addEventListener("click",()=>$("retirebox").classList.add("hide"));
+$("r-yes").addEventListener("click",()=>retire());
+function nickIdeas(){
+  const pk=P.peak,out=[];
+  if(P.pos==="야수"){if(pk["파워"]>=90)out.push("홈런 공장");if(pk["컨택"]>=90)out.push("안타 제조기");if(pk["주루"]>=90)out.push("바람의 아들");if(pk["수비"]>=90)out.push("철벽 수비");out.push("국민 타자")}
+  else{if(pk["구속"]>=90)out.push("광속구 괴물");if(pk["제구"]>=90)out.push("컨트롤 아티스트");if(pk["위기관리"]>=90)out.push("강심장");if(pk["구위"]>=90)out.push("닥터 K");out.push("국민 에이스")}
+  out.push(`${P.team}의 심장`,`영원한 ${P.no}번`);return [...new Set(out)];
+}
+function retire(why){
+  const legend=isPro()&&isLegend(),c=career();
+  $("rt-title").textContent=legend?"👑 레전드 은퇴식":"🎤 은퇴식";
+  $("rt-sub").textContent=`${why?why+" ":""}${P.nm} · ${isPro()?TI[P.team].f:P.team} · ${P.age}살 · 프로 ${P.pyear}년차 · 통산 수입 ${won(P.money)}`;
+  $("rt-num").innerHTML=legend?`<div class="retno">${P.no}</div><p style="margin:0;font-weight:700">${esc(TI[P.team].f)} ${P.no}번 영구결번!</p>`:`<p style="margin:0">그동안 정말 수고했어요!</p>`;
+  $("rt-nick").textContent="";$("rt-nickbox").classList.toggle("hide",!legend);
+  $("rt-sugg").innerHTML=nickIdeas().map(n=>`<button class="chip" style="min-height:40px" data-n="${esc(n)}">${esc(n)}</button>`).join("");
+  $("rt-input").value="";
+  $("rt-rec").innerHTML=recHTML(c);
+  const aw=Object.entries(P.aw);
+  $("rt-aw").innerHTML=(aw.length?aw.map(([k,v])=>`<span class="chip">${esc(k)} ${v}회</span>`).join(""):"<span class='note'>아직 받은 상이 없어요</span>")+
+    (P.natCnt?`<span class="chip">🇰🇷 국가대표 ${P.natCnt}회</span>`:"")+(P.injuries?`<span class="chip">🩹 부상 ${P.injuries}회</span>`:"");
+  $("rt-cond").innerHTML=legendHTML();
+  const h=loadHall();h.unshift({nm:P.nm,no:P.no,team:P.team,legend,nick:"",pos:P.pos});
+  try{localStorage.setItem(HKEY,JSON.stringify(h.slice(0,20)));localStorage.removeItem(KEY)}catch(e){}
+  show("s-retire");
+}
+$("rt-sugg").addEventListener("click",e=>{const b=e.target.closest("[data-n]");if(b)$("rt-input").value=b.dataset.n});
+$("rt-save").addEventListener("click",()=>{
+  const n=$("rt-input").value.trim();if(!n){$("rt-input").focus();return}
+  $("rt-nick").textContent=`'${n}' ${P.nm}`;$("rt-nickbox").classList.add("hide");
+  const h=loadHall();if(h[0]&&h[0].nm===P.nm){h[0].nick=n;try{localStorage.setItem(HKEY,JSON.stringify(h))}catch(x){}}
+});
+$("rt-home").addEventListener("click",()=>{P=null;goHome()});
+
+// ---------- 시작 ----------
+$("b-new").addEventListener("click",()=>{pos="야수";for(const x of document.querySelectorAll("[data-pos]"))x.setAttribute("aria-pressed",x.dataset.pos==="야수");rollBase();show("s-new")});
+$("b-kbo").addEventListener("click",()=>{drawKbo();show("s-kbo")});
+$("b-cont").addEventListener("click",()=>{P=load();if(!P)return;unlockPitches();if(!P.lvSeen)P.lvSeen=lv();if(!Object.keys(P.tpows).length)rollTpows();
+  if(P.queue&&P.queue.length)nextStep();else startMonth()});
+goHome();
+}
+</script>
+</body>
+</html>
