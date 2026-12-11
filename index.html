@@ -190,6 +190,21 @@ input[type=text]{width:100%;font:inherit;font-size:17px;padding:10px 12px;border
 .choice small{color:var(--mute);font-weight:400;font-size:12px}
 .risk{margin:6px 0 0;font-size:13px;line-height:1.35;font-weight:700}
 .risk .pct{font-size:13px;font-family:"Noto Sans KR",sans-serif;font-weight:900;margin-right:4px}
+.autorow{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.autorow.hide{display:none}
+.autorow .autoall{grid-column:auto;font-size:15px}
+.askbg{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px}
+.askbg.hide{display:none}
+.askbg .panel{max-width:360px;width:100%;text-align:center}
+.askbg p{font-size:18px;font-weight:900;margin:4px 0 12px}
+.askbg p small{display:block;font-size:13px;font-weight:400;color:var(--mute);margin-top:6px}
+.askbg .two{gap:8px}
+.autotac{grid-column:1/-1;text-align:center;color:var(--mute);font-size:12px;margin-top:-2px}
+.autoall.quick{background:#6a3fb5}
+#log .qrow{display:block;margin-top:6px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.06);border-left:5px solid #2fb36b;font-weight:400}
+#log .qrow.l{border-left-color:#d64545}
+#log .qrow b{font-weight:900}
+#log .qrow small{color:var(--mute);font-size:12.5px}
 .autoall{grid-column:1/-1;width:100%;min-height:52px;border:0;border-radius:14px;cursor:pointer;background:#3b5a8c;color:#fff;font:900 16px "Noto Sans KR",sans-serif;padding:8px}
 .autoall small{display:block;font-weight:400;font-size:12px;opacity:.85}
 .autobox{margin-top:10px;padding:10px;border-radius:14px;background:light-dark(#eef2f8,#1b2740)}
@@ -274,7 +289,8 @@ tr.tot td{font-weight:900;background:var(--soft)}
     <button class="ghost" id="b-kbo">⚾ KBO 선수로 시작</button>
     <button class="ghost" id="b-mlb">🌎 MLB 선수로 시작</button>
   </div>
-  <p class="credit">made by <b>JIWOONG</b> · v1.1</p>
+  <p class="note hide" id="nosave" style="background:#5a1d1d;color:#fff;padding:8px 10px;border-radius:10px;margin-top:8px">⚠️ 이 화면에서는 저장이 안 돼서 이어하기를 할 수 없어요. 저장하려면 인터넷 주소(iambeck12-dot.github.io/legend-baseball)에서 해 주세요.</p>
+  <p class="credit">made by <b>JIWOONG</b> · v1.2</p>
   <div class="panel hide" id="hall" style="margin-top:12px"><h2>🏛️ 명예의 전당</h2><ul class="plays hall" id="hall-list"></ul></div>
 </section>
 
@@ -303,6 +319,13 @@ tr.tot td{font-weight:900;background:var(--soft)}
   </div>
   <button class="main" id="b-make">이 선수로 시작!</button>
 </section>
+
+<div class="askbg hide" id="homeask" role="dialog" aria-modal="true" aria-labelledby="ha-q">
+  <div class="panel">
+    <p id="ha-q">처음 화면으로 갈까요?<small id="ha-sub"></small></p>
+    <div class="two"><button class="main" id="ha-no" style="margin:0">계속 할래요</button><button class="ghost" id="ha-yes" style="margin:0">처음으로 갈래요</button></div>
+  </div>
+</div>
 
 <section id="s-load" class="hide">
   <div class="panel">
@@ -376,7 +399,11 @@ tr.tot td{font-weight:900;background:var(--soft)}
     <button class="act" id="a-train"><span class="ic">🏋️</span>훈련하기<span>한 달 · 체력 -20</span></button>
     <button class="act" id="a-rest"></button>
     <button class="act" id="a-fan"><span class="ic">🤝</span>팬 서비스<span>한 달 · 인지도 UP · 체력 -10</span></button>
-    <button class="autoall" id="a-auto"></button>
+    <div class="autorow" id="a-autorow">
+      <button class="autoall" id="a-auto"></button>
+      <button class="autoall quick" id="a-quick"></button>
+      <small class="autotac" id="a-tac"></small>
+    </div>
   </div>
   <div class="panel hide" id="trainbox">
     <h2>무엇을 훈련할까?</h2>
@@ -1086,7 +1113,9 @@ function show(id){
   $("setbox").classList.add("hide");
   window.scrollTo(0,0);
 }
-function goHome(){migrateOld();const n=slots().length;$("b-cont").classList.toggle("hide",!n);$("b-cont").textContent=n>1?`▶ 이어하기 (선수 ${n}명)`:"▶ 이어하기";drawHall();show("s-start")}
+const canSave=(()=>{try{localStorage.setItem(KEY+"-t","1");localStorage.removeItem(KEY+"-t");return true}catch(e){return false}})();
+function goHome(){migrateOld();const n=slots().length;$("b-cont").classList.toggle("hide",!n);$("b-cont").textContent=n>1?`▶ 이어하기 (선수 ${n}명)`:"▶ 이어하기";
+  $("nosave").classList.toggle("hide",canSave);drawHall();show("s-start")}
 // ---------- 불러오기 목록 ----------
 let delAsk=null;
 function savedAt(t){ // 실제로 저장한 날짜와 시간
@@ -1112,7 +1141,16 @@ $("ld-list").addEventListener("click",e=>{
   unlockPitches();if(!P.lvSeen)P.lvSeen=lv();if(!Object.keys(P.tpows).length)rollTpows();save();
   if(P.queue&&P.queue.length)nextStep();else startMonth();
 });
-$("b-back").addEventListener("click",goHome);
+$("b-back").addEventListener("click",()=>{ // 하던 걸 갑자기 잃지 않게 한 번 물어봐요
+  const cur=[...document.querySelectorAll("section")].find(s=>!s.classList.contains("hide")).id;
+  if(cur==="s-day"){$("ha-sub").textContent=canSave?"지금까지 한 건 저장돼 있어요. 나중에 '이어하기'로 계속할 수 있어요.":"⚠️ 이 화면에서는 저장이 안 돼서, 지금 선수는 없어져요.";}
+  else if(cur==="s-new"&&$("nm").value.trim())$("ha-sub").textContent="만들던 선수는 아직 저장되지 않았어요.";
+  else{goHome();return}
+  $("homeask").classList.remove("hide");$("ha-no").focus();
+});
+$("ha-no").addEventListener("click",()=>$("homeask").classList.add("hide"));
+$("ha-yes").addEventListener("click",()=>{$("homeask").classList.add("hide");goHome()});
+$("homeask").addEventListener("click",e=>{if(e.target.id==="homeask")$("homeask").classList.add("hide")});
 
 // ---------- 팀 소개 ----------
 function showTeam(t,title,extra,next){
@@ -1345,8 +1383,11 @@ function drawDay(changed){
     :pe?`<span class="ic">🏆</span>포스트시즌<span>${pe.n} ${P.post.w}승 ${P.post.l}패</span>`
     :`<span class="ic">⚾</span>경기하기<span>${P.inj?"부상 중":left>0?`남은 경기 ${left}`:"경기 없음"}</span>`;
   const canAuto=!$("a-game").disabled&&!P.inj,tn=k=>TAC[k].o.find(o=>o.k===tacOf(k)).l;
-  $("a-auto").classList.toggle("hide",!canAuto);
-  $("a-auto").innerHTML=`🤖 ${ne?"국가대표 경기 모두 자동":pe?"포스트시즌 경기 모두 자동":left>1?`이번 달 경기 ${left}개 모두 자동`:"이번 달 경기 자동으로 하기"}<small>작전: ${P.pos==="투수"?tn("pit"):`${tn("bat")} 타격 · ${tn("def")} 수비`} (경기 화면에서 바꿀 수 있어요)</small>`;
+  $("a-autorow").classList.toggle("hide",!canAuto);
+  const what=ne?"국가대표 경기":pe?"포스트시즌 경기":left>1?`이번 달 ${left}경기`:"이번 달 경기";
+  $("a-auto").innerHTML=`🤖 자동으로 보기<small>${what} · 경기 화면에서 구경</small>`;
+  $("a-quick").innerHTML=`⏩ 결과만 바로 보기<small>${what} · 바로 끝내고 기록만</small>`;
+  $("a-tac").textContent=`작전: ${P.pos==="투수"?tn("pit"):`${tn("bat")} 타격 · ${tn("def")} 수비`} (작전은 경기 화면 아래 🤖 자동 경기에서 바꿔요)`;
   $("a-train").disabled=!!P.inj;
   $("a-rest").innerHTML=P.inj?'<span class="ic">🩹</span>재활하기<span>회복 +1개월</span>':'<span class="ic">😴</span>쉬기<span>한 달 · 체력 +35</span>';
   $("acts").classList.remove("hide");$("trainbox").classList.add("hide");
@@ -1786,7 +1827,7 @@ function startGame(kind){
     :P.stage==="고"&&HS[P.month]?`${MONTHS[P.month]} ${HS[P.month]}`:`${MONTHS[P.month]} ${P.gDone+1}번째 경기`;
   $("g-opp").textContent=TI[G.opp]?TI[G.opp].f.split(" ")[0]:G.opp;$("g-mine").textContent=nat?"🇰🇷 대한민국":`내 팀(${myTeamName()})`;$("g-opp").textContent=nat?$("g-opp").textContent:shortName(G.opp);
   $("g-log").innerHTML="";$("g-last").textContent="";$("g-end").classList.add("hide");$("g-play").classList.remove("hide");
-  P.hp=Math.max(0,P.hp-10);drawStep();show("s-game");
+  P.hp=Math.max(0,P.hp-10);drawStep();if(!QUICK)show("s-game");
 }
 function drawStep(){
   const s=G.steps[G.i];setupField(s);
@@ -1858,7 +1899,6 @@ $("a-auto").addEventListener("click",()=>{
 });
 function autoAllNext(win){ // 경기가 끝나면 잠깐 결과를 보여 주고 다음 경기로
   const A=AUTO_ALL;if(!A)return;A.n++;win?A.w++:A.l++;
-  if(G.natMsg)A.msgs.push(G.natMsg.trim());
   const g=G;
   setTimeout(()=>{
     if(AUTO_ALL!==A)return;
@@ -1866,10 +1906,34 @@ function autoAllNext(win){ // 경기가 끝나면 잠깐 결과를 보여 주고
     $("g-done").click();
     let why="";
     if(P.inj)why="🩹 다쳐서 멈췄어요";else if(P.hp<20)why="😓 체력이 너무 낮아서 멈췄어요. 쉬기를 추천해요";
-    if(!why&&!$("a-game").disabled){$("a-game").click();if(!$("s-game").classList.contains("hide")){goAuto();return}}
+    if(!why&&!$("a-game").disabled){if(g.natMsg)A.msgs.push(g.natMsg.trim());$("a-game").click();if(!$("s-game").classList.contains("hide")){goAuto();return}}
     $("log").textContent=stopAutoAll(why)+" "+$("log").textContent;
   },calm?D(900):D(1800));
 }
+// ---------- ⏩ 결과만 바로 보기: 경기 화면 없이 작전대로 끝내고 결과만 ----------
+let QUICK=false;
+async function quickAll(){
+  if($("a-game").disabled||P.inj||QUICK)return;
+  QUICK=true;const rows=[];let w=0,l=0,stop="";
+  try{
+    for(let n=0;n<12;n++){
+      if($("a-game").disabled||P.inj)break;
+      $("a-game").click();if(!G)break;
+      const title=$("g-title").textContent;
+      while(G.i<G.steps.length)await playChoice(autoPick(G.steps[G.i]),true);
+      const win=G.us>G.them,pit=P.pos==="투수";win?w++:l++;
+      const mine=pit?`${G.er}실점 · 삼진 ${G.k}개`:`${G.ab}타수 ${G.h}안타${G.hr?` · 홈런 ${G.hr}`:""}${G.rbi?` · ${G.rbi}타점`:""}${G.bb?` · 볼넷 ${G.bb}`:""}`;
+      rows.push({title,win,score:`${G.us} : ${G.them}`,opp:shortName(G.opp),mine,extra:(G.natMsg||"").trim(),up:G.ups&&G.ups.length?G.ups.map(k=>k+" +1").join(", "):""});
+      $("g-done").click();
+      if(P.inj){stop="🩹 다쳐서 남은 경기는 쉬어요";break}
+      if(P.hp<20){stop="😓 체력이 너무 낮아서 멈췄어요. 쉬기를 추천해요";break}
+    }
+  }finally{QUICK=false}
+  const after=$("log").textContent;
+  $("log").innerHTML=`<b>⏩ 경기 결과 ${rows.length}경기 · ${w}승 ${l}패</b>`+rows.map(r=>`<span class="qrow ${r.win?"w":"l"}"><b>${r.win?"승":"패"}</b> ${esc(r.title)} · ${r.score} vs ${esc(r.opp)}<br><small>내 기록: ${esc(r.mine)}${r.up?` · 성장! ${esc(r.up)}`:""}${r.extra?` · ${esc(r.extra)}`:""}</small></span>`).join("")+
+    (stop?`<br>${esc(stop)}`:"")+(after&&!/^다음 경기도|^이번 달 경기 끝/.test(after)&&!rows.some(r=>r.extra&&after.includes(r.extra))?`<br><small>${esc(after)}</small>`:"");
+}
+$("a-quick").addEventListener("click",quickAll);
 $("g-choices").addEventListener("click",e=>{
   const b=e.target.closest("[data-c]");if(!b||G.busy||G.auto)return;playChoice(+b.dataset.c);
 });
@@ -1884,9 +1948,9 @@ async function playChoice(j,isAuto){
   G.fx={k:"text",t:""};G.good=false;G.hpB=0;G.txt="";
   if(s.k==="bat")doBat(s,j,od);else if(s.k==="def")doDef(s,j,od);else doPit(s,c.p,od);
   $("g-last").textContent="";
-  await play(G.fx);
+  if(!QUICK)await play(G.fx);
   $("g-us").textContent=G.us;$("g-them").textContent=G.them;
-  const big=bigPlayOf(s,G.fx,G.good);if(big)await showBig(big);
+  const big=QUICK?null:bigPlayOf(s,G.fx,G.good);if(big)await showBig(big);
   let line=G.txt;
   if(G.good){const add=Math.min(G.hpB,maxHp()-P.hp);P.hp+=Math.max(0,add);G.hpGain+=Math.max(0,add);if(add>0)line+=` (체력 +${add})`;G.streak++}else G.streak=0;
   G.hot=G.streak>=2;if(G.hot)line+=" 🔥";
@@ -2004,7 +2068,7 @@ function endGame(){
   $("g-gain").textContent=`${natMsg}오늘 내 기록: ${mine}${win&&good?" · 🌟 오늘의 수훈 선수!":""}${G.hpGain?` · 잘해서 체력 +${G.hpGain}`:""}${fanUp?` · 인지도 ${fanUp>0?"+":""}${fanUp}${fanUp<0?" (부진 😢)":""}`:""}${ups.length?` · 성장! ${ups.map(k=>k+" +1").join(", ")}`:""}${hurt}${lvm}${P.form<=-4&&isPro()&&!G.nat&&!G.post?" · ⚠️ 계속 부진하면 트레이드될 수도 있어요":""}`;
   $("g-play").classList.add("hide");$("g-end").classList.remove("hide");G.ups=ups;
   if(AUTO_ALL){$("g-result").textContent+=` (${AUTO_ALL.n+1}번째)`}
-  showWinLose(win).then(()=>{if(AUTO_ALL)autoAllNext(win)});
+  if(!QUICK)showWinLose(win).then(()=>{if(AUTO_ALL)autoAllNext(win)});
 }
 $("a-game").addEventListener("click",()=>{
   if(natOn())startGame(true);

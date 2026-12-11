@@ -12,4 +12,4 @@
 
 팬이 재미로 만든 게임이에요. KBO 및 각 구단과는 관련이 없어요.
 
-made by **JIWOONG** · v1.1
+made by **JIWOONG** · v1.2
