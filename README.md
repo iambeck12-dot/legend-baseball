@@ -9,7 +9,8 @@
 - 국가대표, 포스트시즌(가을야구), 각종 상과 은퇴식
 - 오락실 느낌 경기 화면 (PLAY BALL!, HOME RUN!, YOU WIN!)
 - KBO 현역·레전드, MLB 선수로 시작, 여러 선수 저장
+- 3D 선수 아바타, 꾸미기, 아이템 상점
 
 팬이 재미로 만든 게임이에요. KBO 및 각 구단과는 관련이 없어요.
 
-made by **JIWOONG** · v1.2
+made by **JIWOONG** · v1.3
